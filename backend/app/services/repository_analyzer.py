@@ -13,11 +13,7 @@ from datetime import datetime
 import ast
 import re
 
-try:
-    import tree_sitter
-    from tree_sitter import Language, Parser
-except ImportError:
-    tree_sitter = None
+# Using Python's built-in AST instead of tree-sitter for MVP simplicity
 
 import git
 from ..core.config import settings
