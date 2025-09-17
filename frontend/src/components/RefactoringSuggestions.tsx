@@ -40,13 +40,19 @@ const RefactoringSuggestions: React.FC = () => {
   const [applyingRefactoring, setApplyingRefactoring] = useState<string | null>(null);
 
   const handleAnalyzeCode = async () => {
+    console.log('🔍 Starting code analysis...');
+    console.log('Code content length:', codeContent.length);
+    console.log('File path:', filePath);
+    
     if (!codeContent.trim()) {
+      console.log('❌ No code content provided');
       setError('Please provide code content to analyze');
       return;
     }
 
     setLoading(true);
     setError(null);
+    setSuggestions(null);
 
     try {
       const request: RefactoringRequest = {
@@ -54,11 +60,13 @@ const RefactoringSuggestions: React.FC = () => {
         file_path: filePath || 'untitled.py',
       };
 
+      console.log('📤 Sending request:', request);
       const result = await apiService.getRefactoringSuggestions(request);
+      console.log('📥 Received result:', result);
       setSuggestions(result);
     } catch (err: any) {
+      console.error('❌ Analysis failed:', err);
       setError(err.response?.data?.detail || 'Failed to analyze code');
-      console.error('Analysis failed:', err);
     } finally {
       setLoading(false);
     }
@@ -187,14 +195,29 @@ const RefactoringSuggestions: React.FC = () => {
             sx={{ mb: 2, fontFamily: 'monospace' }}
           />
 
-          <Button
-            variant="contained"
-            onClick={handleAnalyzeCode}
-            disabled={loading || !codeContent.trim()}
-            startIcon={loading ? <CircularProgress size={20} /> : <Code />}
-          >
-            {loading ? 'Analyzing...' : 'Analyze Code'}
-          </Button>
+          <Box sx={{ display: 'flex', gap: 2 }}>
+            <Button
+              variant="contained"
+              onClick={handleAnalyzeCode}
+              disabled={loading}
+              startIcon={loading ? <CircularProgress size={20} /> : <Code />}
+              size="large"
+              sx={{ minWidth: 200 }}
+            >
+              {loading ? 'Analyzing...' : 'Analyze Code'}
+            </Button>
+            
+            <Button
+              variant="outlined"
+              onClick={() => {
+                console.log('🧪 Test button clicked');
+                setError('Test: Button is working! Code length: ' + codeContent.length);
+              }}
+              size="large"
+            >
+              Test Button
+            </Button>
+          </Box>
         </CardContent>
       </Card>
 
