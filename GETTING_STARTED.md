@@ -151,27 +151,39 @@ The frontend will start at: `http://localhost:3000`
 
 ## 🔧 Troubleshooting
 
+### ✅ Solved Issues
+
+**Tree-sitter compilation errors**: Fixed by removing complex dependencies that require C++ compilation. The MVP now uses Python's built-in AST for code analysis.
+
+**Pydantic BaseSettings import error**: Fixed by adding `pydantic-settings` package and updating imports.
+
+**Python multipart error**: Fixed by adding `python-multipart` dependency for file upload support.
+
 ### Common Issues
 
 1. **Backend won't start**:
-   - Check if Python virtual environment is activated
+   - Check if Python virtual environment is activated: `source venv/bin/activate`
    - Verify all dependencies are installed: `pip install -r backend/requirements.txt`
-   - Check if port 8000 is available
+   - Check if port 8000 is available: `lsof -i :8000`
+   - Test import: `cd backend && python -c "import main; print('OK')"`
 
 2. **Frontend won't start**:
    - Verify Node.js dependencies: `cd frontend && npm install`
-   - Check if port 3000 is available
+   - Check if port 3000 is available: `lsof -i :3000`
    - Clear npm cache: `npm cache clean --force`
+   - Try: `cd frontend && npm start`
 
 3. **API Key Issues**:
    - Ensure `.env` file exists and contains valid API keys
    - Check API key permissions and quotas
    - Verify the correct LLM provider is selected
+   - Test with: `curl -H "Authorization: Bearer YOUR_KEY" https://api.openai.com/v1/models`
 
 4. **File Analysis Errors**:
    - Ensure repository paths are absolute
    - Check file permissions (read access required)
    - Verify supported file types (.py, .js, .ts, etc.)
+   - Test with a simple Python file first
 
 ### Debug Mode
 
