@@ -1,0 +1,297 @@
+/* Dashboard Styles for VS Code Extension */
+
+body {
+    font-family: var(--vscode-font-family);
+    font-size: var(--vscode-font-size);
+    color: var(--vscode-foreground);
+    background-color: var(--vscode-editor-background);
+    margin: 0;
+    padding: 0;
+    line-height: 1.4;
+}
+
+.dashboard {
+    padding: 16px;
+    max-width: 100%;
+}
+
+/* Header */
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--vscode-panel-border);
+}
+
+.dashboard-header h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--vscode-titleBar-activeForeground);
+}
+
+/* Buttons */
+.btn {
+    padding: 8px 16px;
+    border: 1px solid var(--vscode-button-border);
+    border-radius: 4px;
+    background-color: var(--vscode-button-background);
+    color: var(--vscode-button-foreground);
+    cursor: pointer;
+    font-size: 12px;
+    font-family: inherit;
+    transition: all 0.2s ease;
+    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn:hover {
+    background-color: var(--vscode-button-hoverBackground);
+}
+
+.btn:active {
+    background-color: var(--vscode-button-activeBackground);
+}
+
+.btn-primary {
+    background-color: var(--vscode-button-background);
+    color: var(--vscode-button-foreground);
+}
+
+.btn-secondary {
+    background-color: var(--vscode-button-secondaryBackground);
+    color: var(--vscode-button-secondaryForeground);
+}
+
+.btn-secondary:hover {
+    background-color: var(--vscode-button-secondaryHoverBackground);
+}
+
+/* Status Section */
+.status-section {
+    margin-bottom: 24px;
+}
+
+.status-section h2 {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--vscode-titleBar-activeForeground);
+}
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--vscode-charts-red);
+    transition: background-color 0.3s ease;
+}
+
+.status-dot.healthy {
+    background-color: var(--vscode-charts-green);
+}
+
+.status-dot.warning {
+    background-color: var(--vscode-charts-yellow);
+}
+
+.status-dot.error {
+    background-color: var(--vscode-charts-red);
+}
+
+.last-update {
+    font-size: 11px;
+    color: var(--vscode-descriptionForeground);
+}
+
+/* Actions Section */
+.actions-section {
+    margin-bottom: 24px;
+}
+
+.actions-section h2 {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--vscode-titleBar-activeForeground);
+}
+
+.action-buttons {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+}
+
+.action-buttons .btn {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 12px 16px;
+    font-size: 13px;
+}
+
+/* Metrics Section */
+.metrics-section {
+    margin-bottom: 24px;
+}
+
+.metrics-section h2 {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--vscode-titleBar-activeForeground);
+}
+
+.metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.metric-card {
+    background-color: var(--vscode-editor-inactiveSelectionBackground);
+    border: 1px solid var(--vscode-panel-border);
+    border-radius: 6px;
+    padding: 12px;
+    text-align: center;
+    transition: background-color 0.2s ease;
+}
+
+.metric-card:hover {
+    background-color: var(--vscode-list-hoverBackground);
+}
+
+.metric-value {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--vscode-charts-blue);
+    margin-bottom: 4px;
+}
+
+.metric-label {
+    font-size: 11px;
+    color: var(--vscode-descriptionForeground);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Info Section */
+.info-section {
+    margin-bottom: 24px;
+}
+
+.info-section h2 {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--vscode-titleBar-activeForeground);
+}
+
+.info-content {
+    background-color: var(--vscode-textBlockQuote-background);
+    border-left: 4px solid var(--vscode-textBlockQuote-border);
+    padding: 12px 16px;
+    border-radius: 0 4px 4px 0;
+}
+
+.info-content p {
+    margin: 0 0 12px 0;
+    color: var(--vscode-foreground);
+}
+
+.info-content ul {
+    margin: 0 0 16px 0;
+    padding-left: 20px;
+}
+
+.info-content li {
+    margin-bottom: 4px;
+    color: var(--vscode-foreground);
+}
+
+.tips {
+    border-top: 1px solid var(--vscode-panel-border);
+    padding-top: 12px;
+    margin-top: 12px;
+}
+
+.tips h3 {
+    margin: 0 0 8px 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--vscode-titleBar-activeForeground);
+}
+
+.tips ul {
+    margin: 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 300px) {
+    .metrics-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .dashboard-header {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+    }
+}
+
+/* Loading states */
+.loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border: 2px solid var(--vscode-progressBar-background);
+    border-top: 2px solid var(--vscode-button-background);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Error states */
+.error {
+    color: var(--vscode-errorForeground);
+    background-color: var(--vscode-inputValidation-errorBackground);
+    border: 1px solid var(--vscode-inputValidation-errorBorder);
+    padding: 8px 12px;
+    border-radius: 4px;
+    margin: 8px 0;
+    font-size: 12px;
+}
+
+/* Success states */
+.success {
+    color: var(--vscode-charts-green);
+    background-color: var(--vscode-inputValidation-infoBackground);
+    border: 1px solid var(--vscode-inputValidation-infoBorder);
+    padding: 8px 12px;
+    border-radius: 4px;
+    margin: 8px 0;
+    font-size: 12px;
+}
