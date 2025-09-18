@@ -132,9 +132,13 @@ export class RefactoringService {
         }
     }
 
-    async getRefactoringSuggestions(request: RefactoringRequest): Promise<RefactoringResponse> {
+    async getRefactoringSuggestions(filePath: string, code: string): Promise<RefactoringSuggestion[]> {
         try {
-            const response = await this.api.post('/refactor/suggest', request);
+            const response = await this.api.post('/refactor/suggest', {
+                file_path: filePath,
+                code_content: code,
+                language: this.getFileLanguage(filePath)
+            });
             return response.data;
         } catch (error) {
             console.error('Refactoring suggestions failed:', error);
@@ -220,5 +224,71 @@ export class RefactoringService {
         return excludePatterns.some((pattern: string) => 
             filePath.includes(pattern)
         );
+    }
+
+    // New contextual refactoring methods
+
+    async getContextualRefactoringSuggestions(projectPath: string): Promise<any> {
+        try {
+            const response = await this.api.post('/analyze/contextual', {
+                repository_path: projectPath
+            });
+            return response.data;
+        } catch (error) {
+            console.error('Contextual refactoring analysis failed:', error);
+            throw new Error(`Failed to get contextual refactoring suggestions: ${error}`);
+        }
+    }
+
+    async analyzeDependencies(projectPath: string): Promise<any> {
+        try {
+            const response = await this.api.post('/analyze/dependencies', {
+                repository_path: projectPath
+            });
+            return response.data;
+        } catch (error) {
+            console.error('Dependency analysis failed:', error);
+            throw new Error(`Failed to analyze dependencies: ${error}`);
+        }
+    }
+
+    async analyzeRefactoringImpact(
+        refactoringType: string,
+        targetFile: string,
+        targetSymbol: string,
+        newName?: string
+    ): Promise<any> {
+        try {
+            const params = new URLSearchParams({
+                refactoring_type: refactoringType,
+                target_file: targetFile,
+                target_symbol: targetSymbol
+            });
+            
+            if (newName) {
+                params.append('new_name', newName);
+            }
+
+            const response = await this.api.post(`/analyze/impact?${params.toString()}`);
+            return response.data;
+        } catch (error) {
+            console.error('Impact analysis failed:', error);
+            throw new Error(`Failed to analyze refactoring impact: ${error}`);
+        }
+    }
+
+    async applyContextualRefactoring(suggestionId: string, autoCommit: boolean = false): Promise<any> {
+        try {
+            const params = new URLSearchParams({
+                suggestion_id: suggestionId,
+                auto_commit: autoCommit.toString()
+            });
+
+            const response = await this.api.post(`/refactor/contextual-apply?${params.toString()}`);
+            return response.data;
+        } catch (error) {
+            console.error('Contextual refactoring application failed:', error);
+            throw new Error(`Failed to apply contextual refactoring: ${error}`);
+        }
     }
 }
