@@ -82,6 +82,66 @@ export function activate(context: vscode.ExtensionContext) {
             openDashboard();
         }
     });
+
+    // Register command: Analyze Workspace (Contextual)
+    const analyzeWorkspaceCommand = vscode.commands.registerCommand(
+        'intelligentRefactoring.analyzeWorkspace',
+        async () => {
+            const workspaceFolders = vscode.workspace.workspaceFolders;
+            if (!workspaceFolders) {
+                vscode.window.showErrorMessage('No workspace folder is open');
+                return;
+            }
+
+            const workspacePath = workspaceFolders[0].uri.fsPath;
+            
+            await vscode.window.withProgress({
+                location: vscode.ProgressLocation.Notification,
+                title: "Performing contextual analysis of workspace...",
+                cancellable: false
+            }, async (progress) => {
+                try {
+                    progress.report({ increment: 0, message: "Starting contextual analysis..." });
+                    
+                    // Use new contextual analysis
+                    const contextualResult = await refactoringService.getContextualRefactoringSuggestions(workspacePath);
+                    
+                    progress.report({ increment: 30, message: "Analyzing dependencies..." });
+                    
+                    // Analyze dependencies
+                    const dependencyResult = await refactoringService.analyzeDependencies(workspacePath);
+                    
+                    progress.report({ increment: 60, message: "Processing results..." });
+                    
+                    // Update providers with contextual data
+                    if (contextualResult) {
+                        const allSuggestions = Object.values(contextualResult.suggestions_by_priority).flat();
+                        refactoringSuggestionsProvider.updateData(allSuggestions);
+                        
+                        // Show contextual summary
+                        const summary = `Contextual Analysis Complete!\n` +
+                                      `• ${contextualResult.total_suggestions} refactoring opportunities found\n` +
+                                      `• ${contextualResult.safe_suggestions} can be applied automatically\n` +
+                                      `• ${contextualResult.risky_suggestions} require manual review\n` +
+                                      `• Estimated effort: ${contextualResult.estimated_total_effort}\n` +
+                                      `• Code quality score: ${contextualResult.project_metrics?.code_quality_score || 'N/A'}`;
+                        
+                        vscode.window.showInformationMessage(summary, 'View Details', 'Open Dashboard')
+                            .then(selection => {
+                                if (selection === 'Open Dashboard') {
+                                    vscode.commands.executeCommand('intelligentRefactoring.openDashboard');
+                                }
+                            });
+                    }
+                    
+                    progress.report({ increment: 100, message: "Contextual analysis complete!" });
+                    
+                } catch (error) {
+                    vscode.window.showErrorMessage(`Contextual analysis failed: ${error}`);
+                }
+            });
+        }
+    );
 }
 
 async function analyzeWorkspace() {
