@@ -161,7 +161,7 @@ const Dashboard: React.FC = () => {
                 <Typography variant="h6">Refactoring Suggestions</Typography>
               </Box>
               <Typography variant="body2" color="text.secondary" gutterBottom>
-                View AI-powered refactoring suggestions to improve code quality and reduce technical debt.
+                Get contextual refactoring suggestions that consider your entire project to ensure safe changes.
               </Typography>
               <Button
                 variant="contained"
@@ -295,10 +295,10 @@ const Dashboard: React.FC = () => {
               <strong>Analyze a Repository:</strong> Click "Start Analysis" to upload a repository or specify a local path for analysis.
             </Typography>
             <Typography component="li" variant="body2" gutterBottom>
-              <strong>Review Suggestions:</strong> Our AI will analyze your code and provide intelligent refactoring suggestions.
+              <strong>Review Contextual Suggestions:</strong> Our AI analyzes your entire project to provide safe, context-aware refactoring suggestions.
             </Typography>
             <Typography component="li" variant="body2" gutterBottom>
-              <strong>Apply Refactoring:</strong> Review and apply suggested improvements to reduce technical debt.
+              <strong>Apply Safe Refactoring:</strong> Apply suggestions that are validated to not break your project's functionality.
             </Typography>
             <Typography component="li" variant="body2" gutterBottom>
               <strong>Monitor Progress:</strong> Track your code quality improvements over time with detailed reports.

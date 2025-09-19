@@ -51,7 +51,7 @@ function NavigationTabs() {
       <Tabs value={getTabValue()} aria-label="navigation tabs">
         <Tab label="Dashboard" component={Link} to="/" />
         <Tab label="Repository Analysis" component={Link} to="/analysis" />
-        <Tab label="Code Suggestions" component={Link} to="/suggestions" />
+        <Tab label="Contextual Refactoring" component={Link} to="/suggestions" />
         <Tab label="Technical Debt" component={Link} to="/debt-report" />
       </Tabs>
     </Box>
