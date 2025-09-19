@@ -48,10 +48,46 @@ export interface RepositoryAnalysisRequest {
 export interface RefactoringRequest {
   code_content: string;
   file_path: string;
-  context?: Record<string, any>;
-  refactoring_type?: string;
   refactoring_id?: string;
   auto_commit?: boolean;
+}
+
+export interface ContextualRefactoringRequest {
+  repository_path: string;
+}
+
+export interface ContextualRefactoringResponse {
+  project_path: string;
+  analysis_timestamp: string;
+  total_suggestions: number;
+  safe_suggestions: number;
+  risky_suggestions: number;
+  estimated_total_effort: string;
+  suggestions_by_priority: {
+    critical: any[];
+    high: any[];
+    medium: any[];
+    low: any[];
+  };
+  dependency_graph: any;
+  project_metrics: {
+    code_quality_score: number;
+    technical_debt_hours: number;
+    refactoring_coverage: number;
+    safety_ratio: number;
+  };
+  summary: string;
+}
+
+export interface DependencyAnalysisRequest {
+  repository_path: string;
+}
+
+export interface ImpactAnalysisRequest {
+  refactoring_type: string;
+  target_file: string;
+  target_symbol: string;
+  new_name?: string;
 }
 
 export interface CodeIssue {
@@ -189,6 +225,45 @@ export const apiService = {
   // Health Check
   healthCheck: async (): Promise<any> => {
     const response = await api.get('/health');
+    return response.data;
+  },
+
+  // Contextual Refactoring Analysis
+  getContextualRefactoringSuggestions: async (request: ContextualRefactoringRequest): Promise<ContextualRefactoringResponse> => {
+    const response = await api.post('/analyze/contextual', request);
+    return response.data;
+  },
+
+  // Dependency Analysis
+  analyzeDependencies: async (request: DependencyAnalysisRequest): Promise<any> => {
+    const response = await api.post('/analyze/dependencies', request);
+    return response.data;
+  },
+
+  // Impact Analysis
+  analyzeRefactoringImpact: async (request: ImpactAnalysisRequest): Promise<any> => {
+    const params = new URLSearchParams({
+      refactoring_type: request.refactoring_type,
+      target_file: request.target_file,
+      target_symbol: request.target_symbol,
+    });
+    
+    if (request.new_name) {
+      params.append('new_name', request.new_name);
+    }
+
+    const response = await api.post(`/analyze/impact?${params.toString()}`);
+    return response.data;
+  },
+
+  // Apply Contextual Refactoring
+  applyContextualRefactoring: async (suggestionId: string, autoCommit: boolean = false): Promise<any> => {
+    const params = new URLSearchParams({
+      suggestion_id: suggestionId,
+      auto_commit: autoCommit.toString(),
+    });
+
+    const response = await api.post(`/refactor/contextual-apply?${params.toString()}`);
     return response.data;
   },
 };
