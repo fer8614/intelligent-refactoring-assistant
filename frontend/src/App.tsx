@@ -1,8 +1,8 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
-import { AppBar, Toolbar, Typography, Container } from '@mui/material';
+import { AppBar, Toolbar, Typography, Container, Tabs, Tab, Box } from '@mui/material';
 import CodeIcon from '@mui/icons-material/Code';
 
 import Dashboard from './components/Dashboard';
@@ -33,6 +33,31 @@ const theme = createTheme({
   },
 });
 
+function NavigationTabs() {
+  const location = useLocation();
+  
+  const getTabValue = () => {
+    switch (location.pathname) {
+      case '/': return 0;
+      case '/analysis': return 1;
+      case '/suggestions': return 2;
+      case '/debt-report': return 3;
+      default: return 0;
+    }
+  };
+
+  return (
+    <Box sx={{ borderBottom: 1, borderColor: 'divider', bgcolor: 'background.paper' }}>
+      <Tabs value={getTabValue()} aria-label="navigation tabs">
+        <Tab label="Dashboard" component={Link} to="/" />
+        <Tab label="Repository Analysis" component={Link} to="/analysis" />
+        <Tab label="Code Suggestions" component={Link} to="/suggestions" />
+        <Tab label="Technical Debt" component={Link} to="/debt-report" />
+      </Tabs>
+    </Box>
+  );
+}
+
 function App() {
   return (
     <ThemeProvider theme={theme}>
@@ -47,6 +72,8 @@ function App() {
               </Typography>
             </Toolbar>
           </AppBar>
+          
+          <NavigationTabs />
           
           <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
             <Routes>
