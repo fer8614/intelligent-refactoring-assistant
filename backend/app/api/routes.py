@@ -24,6 +24,7 @@ from ..services.contextual_refactoring_engine import ContextualRefactoringEngine
 from ..services.dependency_analyzer import DependencyAnalyzer
 from ..services.impact_analyzer import ImpactAnalyzer
 from ..services.llm_service import LLMService
+from ..services.file_analyzer import FileAnalyzer
 from ..core.dependencies import get_repository_analyzer, get_refactoring_engine, get_technical_debt_calculator
 
 logger = logging.getLogger(__name__)
@@ -404,13 +405,39 @@ async def get_status():
             "technical_debt_calculator": "active",
             "contextual_refactoring_engine": "active",
             "dependency_analyzer": "active",
-            "impact_analyzer": "active"
+            "impact_analyzer": "active",
+            "file_analyzer": "active"
         },
         "features": {
             "contextual_analysis": True,
             "dependency_tracking": True,
             "impact_assessment": True,
-            "safe_refactoring": True
+            "safe_refactoring": True,
+            "individual_file_analysis": True
         },
         "timestamp": datetime.utcnow().isoformat()
     }
+
+@router.post("/analyze/file")
+async def analyze_individual_file(file_path: str):
+    """
+    Analyze an individual file for refactoring opportunities
+    """
+    logger.info(f"Starting individual file analysis for: {file_path}")
+    
+    try:
+        file_analyzer = FileAnalyzer()
+        result = file_analyzer.analyze_file(file_path)
+        
+        logger.info(f"Individual file analysis completed successfully for: {file_path}")
+        return asdict(result)
+        
+    except FileNotFoundError as e:
+        logger.error(f"File not found: {e}")
+        raise HTTPException(status_code=404, detail=str(e))
+    except ValueError as e:
+        logger.error(f"Invalid file path: {e}")
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        logger.error(f"Individual file analysis failed: {e}")
+        raise HTTPException(status_code=500, detail="Internal server error")

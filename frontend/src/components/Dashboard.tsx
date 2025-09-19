@@ -71,6 +71,10 @@ const Dashboard: React.FC = () => {
     navigate('/debt-report');
   };
 
+  const handleAnalyzeFile = () => {
+    navigate('/file-analysis');
+  };
+
   const getServiceStatusColor = (status: string) => {
     switch (status) {
       case 'healthy':
@@ -131,7 +135,7 @@ const Dashboard: React.FC = () => {
 
       {/* Quick Actions */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid item xs={12} md={4}>
+        <Grid item xs={12} md={3}>
           <Card>
             <CardContent>
               <Box display="flex" alignItems="center" mb={2}>
@@ -153,12 +157,12 @@ const Dashboard: React.FC = () => {
           </Card>
         </Grid>
 
-        <Grid item xs={12} md={4}>
+        <Grid item xs={12} md={3}>
           <Card>
             <CardContent>
               <Box display="flex" alignItems="center" mb={2}>
                 <Code color="primary" sx={{ mr: 1 }} />
-                <Typography variant="h6">Refactoring Suggestions</Typography>
+                <Typography variant="h6">Contextual Refactoring</Typography>
               </Box>
               <Typography variant="body2" color="text.secondary" gutterBottom>
                 Get contextual refactoring suggestions that consider your entire project to ensure safe changes.
@@ -175,7 +179,29 @@ const Dashboard: React.FC = () => {
           </Card>
         </Grid>
 
-        <Grid item xs={12} md={4}>
+        <Grid item xs={12} md={3}>
+          <Card>
+            <CardContent>
+              <Box display="flex" alignItems="center" mb={2}>
+                <BugReport color="primary" sx={{ mr: 1 }} />
+                <Typography variant="h6">File Analysis</Typography>
+              </Box>
+              <Typography variant="body2" color="text.secondary" gutterBottom>
+                Analyze individual files for refactoring opportunities with AI-powered suggestions and metrics.
+              </Typography>
+              <Button
+                variant="contained"
+                fullWidth
+                onClick={handleAnalyzeFile}
+                sx={{ mt: 2 }}
+              >
+                Analyze File
+              </Button>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        <Grid item xs={12} md={3}>
           <Card>
             <CardContent>
               <Box display="flex" alignItems="center" mb={2}>

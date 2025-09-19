@@ -9,6 +9,7 @@ import Dashboard from './components/Dashboard';
 import RepositoryAnalysis from './components/RepositoryAnalysis';
 import RefactoringSuggestions from './components/RefactoringSuggestions';
 import TechnicalDebtReport from './components/TechnicalDebtReport';
+import IndividualFileAnalysis from './components/IndividualFileAnalysis';
 
 const theme = createTheme({
   palette: {
@@ -41,7 +42,8 @@ function NavigationTabs() {
       case '/': return 0;
       case '/analysis': return 1;
       case '/suggestions': return 2;
-      case '/debt-report': return 3;
+      case '/file-analysis': return 3;
+      case '/debt-report': return 4;
       default: return 0;
     }
   };
@@ -52,6 +54,7 @@ function NavigationTabs() {
         <Tab label="Dashboard" component={Link} to="/" />
         <Tab label="Repository Analysis" component={Link} to="/analysis" />
         <Tab label="Contextual Refactoring" component={Link} to="/suggestions" />
+        <Tab label="File Analysis" component={Link} to="/file-analysis" />
         <Tab label="Technical Debt" component={Link} to="/debt-report" />
       </Tabs>
     </Box>
@@ -80,6 +83,7 @@ function App() {
               <Route path="/" element={<Dashboard />} />
               <Route path="/analysis" element={<RepositoryAnalysis />} />
               <Route path="/suggestions" element={<RefactoringSuggestions />} />
+              <Route path="/file-analysis" element={<IndividualFileAnalysis />} />
               <Route path="/debt-report" element={<TechnicalDebtReport />} />
             </Routes>
           </Container>
