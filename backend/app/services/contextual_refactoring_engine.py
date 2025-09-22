@@ -65,28 +65,28 @@ class ContextualRefactoringEngine:
     def analyze_project_for_refactoring(self, project_path: str) -> ProjectRefactoringPlan:
         """Analyze entire project and generate contextual refactoring suggestions"""
         logger.info(f"Starting contextual refactoring analysis for project: {project_path}")
-        
+
         # Step 1: Analyze project dependencies and structure
         dependency_analysis = self.dependency_analyzer.analyze_project(project_path)
         self.project_context = dependency_analysis
-        
+
         # Step 2: Find refactoring opportunities in each file
         all_suggestions = []
         source_files = self._get_source_files(project_path)
-        
+
         for file_path in source_files:
             try:
                 file_suggestions = self._analyze_file_for_refactoring(file_path)
                 all_suggestions.extend(file_suggestions)
             except Exception as e:
                 logger.warning(f"Failed to analyze file {file_path}: {e}")
-        
+
         # Step 3: Prioritize suggestions based on project context
         prioritized_suggestions = self._prioritize_suggestions(all_suggestions)
-        
+
         # Step 4: Group suggestions and create plan
         plan = self._create_refactoring_plan(project_path, prioritized_suggestions, dependency_analysis)
-        
+
         logger.info(f"Generated {len(all_suggestions)} contextual refactoring suggestions")
         return plan
     
@@ -94,26 +94,26 @@ class ContextualRefactoringEngine:
         """Get all source files in the project"""
         project_path = Path(project_path)
         source_files = []
-        
+
         exclude_dirs = {
             'node_modules', '.git', '__pycache__', '.pytest_cache',
             'venv', 'env', '.env', 'dist', 'build', 'target',
             '.vscode', '.idea', 'coverage', '.coverage'
         }
-        
+
         supported_extensions = {'.py', '.js', '.ts', '.jsx', '.tsx', '.java', '.cpp', '.c', '.cs'}
-        
+
         for root, dirs, files in os.walk(project_path):
             dirs[:] = [d for d in dirs if d not in exclude_dirs]
-            
+
             for file in files:
                 file_path = Path(root) / file
                 if file_path.suffix in supported_extensions:
                     source_files.append(file_path)
-        
+
         return source_files
-    
-    def _analyze_file_for_refactoring(self, file_path: Path) -> List[ContextualRefactoringSuggestion]:
+
+    def _get_source_files_for_refactoring(self, file_path: Path) -> List[ContextualRefactoringSuggestion]:
         """Analyze a single file for refactoring opportunities with context"""
         suggestions = []
         
@@ -514,31 +514,17 @@ class ContextualRefactoringEngine:
         additional_params: Dict[str, Any]
     ) -> str:
         """Generate improved code using LLM"""
-        
-        prompt = f"""
-        Refactor the following code according to the description: {description}
-        
-        Refactoring type: {refactoring_type.value}
-        
-        Original code:
-        ```
-        {original_code}
-        ```
-        
-        Please provide the refactored code that:
-        1. Improves readability and maintainability
-        2. Follows best practices
-        3. Maintains the same functionality
-        4. Includes appropriate comments and documentation
-        
-        Return only the refactored code without explanations.
-        """
-        
         try:
-            response = self.llm_service.generate_refactoring_suggestion(
-                original_code, description, {"refactoring_type": refactoring_type.value}
+            # Use the correct LLM service method
+            suggestions = await self.llm_service.analyze_code_for_refactoring(
+                original_code, "temp_file.py", {"refactoring_type": refactoring_type.value}
             )
-            return response.get('suggested_code', original_code)
+
+            # Return the suggested code from the first suggestion if available
+            if suggestions and len(suggestions) > 0:
+                return suggestions[0].suggested_code
+            else:
+                return original_code
         except Exception as e:
             logger.warning(f"LLM code generation failed: {e}")
             return original_code
