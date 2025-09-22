@@ -17,6 +17,10 @@ from ..models.schemas import (
     TechnicalDebtReport,
     CodeQualityMetrics
 )
+from pydantic import BaseModel
+
+class FileAnalysisRequest(BaseModel):
+    file_path: str
 from ..services.repository_analyzer import RepositoryAnalyzer
 from ..services.refactoring_engine import RefactoringEngine
 from ..services.technical_debt_calculator import TechnicalDebtCalculator
@@ -419,17 +423,17 @@ async def get_status():
     }
 
 @router.post("/analyze/file")
-async def analyze_individual_file(file_path: str):
+async def analyze_individual_file(request: FileAnalysisRequest):
     """
     Analyze an individual file for refactoring opportunities
     """
-    logger.info(f"Starting individual file analysis for: {file_path}")
+    logger.info(f"Starting individual file analysis for: {request.file_path}")
     
     try:
         file_analyzer = FileAnalyzer()
-        result = file_analyzer.analyze_file(file_path)
+        result = file_analyzer.analyze_file(request.file_path)
         
-        logger.info(f"Individual file analysis completed successfully for: {file_path}")
+        logger.info(f"Individual file analysis completed successfully for: {request.file_path}")
         return asdict(result)
         
     except FileNotFoundError as e:

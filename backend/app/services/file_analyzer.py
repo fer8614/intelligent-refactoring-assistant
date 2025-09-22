@@ -54,7 +54,7 @@ class FileAnalyzer:
     def __init__(self):
         self.llm_service = LLMService()
         self.dependency_analyzer = DependencyAnalyzer()
-        self.impact_analyzer = ImpactAnalyzer()
+        self.impact_analyzer = ImpactAnalyzer(self.dependency_analyzer)
     
     def analyze_file(self, file_path: str) -> FileAnalysisResponse:
         """Analyze a single file for refactoring opportunities"""
