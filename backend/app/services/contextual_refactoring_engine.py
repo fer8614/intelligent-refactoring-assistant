@@ -120,16 +120,62 @@ class ContextualRefactoringEngine:
         try:
             with open(file_path, 'r', encoding='utf-8') as f:
                 content = f.read()
-        except Exception as e:
-            logger.warning(f"Could not read file {file_path}: {e}")
-            return suggestions
+            
+            logger.info(f"Analyzing file {file_path} with {len(content)} characters")
+            
+            if file_path.suffix == '.py':
+                tree = ast.parse(content)
+                visitor = RefactoringVisitor(self, file_path)
+                visitor.visit(tree)
+                
+                logger.info(f"Found {len(visitor.suggestions)} suggestions for {file_path}")
+                
+                return visitor.suggestions
+            elif file_path.suffix in {'.js', '.ts', '.jsx', '.tsx'}:
+                suggestions.extend(self._analyze_javascript_file(file_path, content))
+            elif file_path.suffix == '.java':
+                suggestions.extend(self._analyze_java_file(file_path, content))
         
-        if file_path.suffix == '.py':
-            suggestions.extend(self._analyze_python_file(file_path, content))
-        elif file_path.suffix in {'.js', '.ts', '.jsx', '.tsx'}:
-            suggestions.extend(self._analyze_javascript_file(file_path, content))
-        elif file_path.suffix == '.java':
-            suggestions.extend(self._analyze_java_file(file_path, content))
+        except Exception as e:
+            logger.error(f"Error analyzing file {file_path}: {e}")
+            return []
+        
+        return suggestions
+    
+    def _analyze_javascript_file(self, file_path: Path, content: str) -> List[ContextualRefactoringSuggestion]:
+        """Analyze JavaScript/TypeScript file for refactoring opportunities"""
+        suggestions = []
+        lines = content.split('\n')
+        
+        # Simple pattern-based analysis for JavaScript
+        for line_num, line in enumerate(lines, 1):
+            line = line.strip()
+            
+            # Check for long functions (simple heuristic)
+            if 'function' in line and '{' in line:
+                # Count lines until closing brace (simplified)
+                brace_count = 1
+                func_lines = 1
+                for i in range(line_num, min(line_num + 50, len(lines))):
+                    if i < len(lines):
+                        func_lines += 1
+                        brace_count += lines[i].count('{') - lines[i].count('}')
+                        if brace_count == 0:
+                            break
+                
+                if func_lines > 25:
+                    suggestion = self._create_contextual_suggestion(
+                        RefactoringType.EXTRACT_METHOD,
+                        f"extract_method_line_{line_num}",
+                        str(file_path),
+                        line_num,
+                        line_num + func_lines,
+                        f"Extract method from long function",
+                        "Long functions are harder to understand and maintain. Consider extracting logical blocks into separate methods.",
+                        {"function_name": "unknown", "complexity": 0}
+                    )
+                    if suggestion:
+                        suggestions.append(suggestion)
         
         return suggestions
     
@@ -154,11 +200,15 @@ class ContextualRefactoringEngine:
                 old_function = self.current_function
                 self.current_function = node.name
                 
+                logger.info(f"Analyzing function '{node.name}' with {len(node.body)} statements")
+                
                 # Check for long functions
                 if self._is_long_function(node):
+                    logger.info(f"Function '{node.name}' is long, creating suggestion")
                     suggestion = self._create_extract_method_suggestion(node, file_path)
                     if suggestion:
                         self.suggestions.append(suggestion)
+                        logger.info(f"Added extract method suggestion for '{node.name}'")
                 
                 # Check for complex functions
                 if self._is_complex_function(node):
@@ -195,15 +245,15 @@ class ContextualRefactoringEngine:
                 self.current_class = old_class
             
             def _is_long_function(self, node):
-                return len(node.body) > 20
+                return len(node.body) > 5  # Reduced threshold for better detection
             
             def _is_complex_function(self, node):
                 complexity = self._calculate_cyclomatic_complexity(node)
-                return complexity > 10
+                return complexity > 3  # Reduced threshold for better detection
             
             def _is_large_class(self, node):
                 method_count = sum(1 for n in node.body if isinstance(n, ast.FunctionDef))
-                return method_count > 15
+                return method_count > 3  # Reduced threshold for better detection
             
             def _is_god_class(self, node):
                 # Simple heuristic: too many different types of operations

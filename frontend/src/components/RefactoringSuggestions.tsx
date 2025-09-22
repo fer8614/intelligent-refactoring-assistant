@@ -139,8 +139,8 @@ const RefactoringSuggestions: React.FC = () => {
     navigator.clipboard.writeText(text);
   };
 
-  const renderSuggestion = (suggestion: any, index: number) => (
-    <Accordion key={suggestion.id || index} sx={{ mb: 2 }}>
+  const renderSuggestion = (suggestion: any, index: number | string) => (
+    <Accordion key={`suggestion-${index}-${suggestion.id || Math.random()}`} sx={{ mb: 2 }}>
       <AccordionSummary expandIcon={<ExpandMore />}>
         <Box display="flex" alignItems="center" width="100%">
           {getSeverityIcon(suggestion.priority)}
@@ -321,7 +321,7 @@ const RefactoringSuggestions: React.FC = () => {
           <Typography variant="h5" gutterBottom sx={{ textTransform: 'capitalize' }}>
             {priority} Priority ({suggestions.length})
           </Typography>
-          {suggestions.map((suggestion, index) => renderSuggestion(suggestion, index))}
+            {suggestions.map((suggestion, index) => renderSuggestion(suggestion, `${priority}-${index}`))}
         </Box>
       );
     });
