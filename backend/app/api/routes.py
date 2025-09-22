@@ -405,7 +405,7 @@ async def get_status():
         "version": "2.0.0",
         "services": {
             "repository_analyzer": "active",
-            "refactoring_engine": "active", 
+            "refactoring_engine": "active",
             "technical_debt_calculator": "active",
             "contextual_refactoring_engine": "active",
             "dependency_analyzer": "active",

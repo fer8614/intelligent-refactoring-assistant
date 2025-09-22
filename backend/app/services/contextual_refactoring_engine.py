@@ -516,9 +516,10 @@ class ContextualRefactoringEngine:
         """Generate improved code using LLM"""
         try:
             # Use the correct LLM service method
-            suggestions = await self.llm_service.analyze_code_for_refactoring(
+            import asyncio
+            suggestions = asyncio.run(self.llm_service.analyze_code_for_refactoring(
                 original_code, "temp_file.py", {"refactoring_type": refactoring_type.value}
-            )
+            ))
 
             # Return the suggested code from the first suggestion if available
             if suggestions and len(suggestions) > 0:
