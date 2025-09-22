@@ -89,8 +89,8 @@ const IndividualFileAnalysis: React.FC = () => {
 
       if (!response.ok) {
         const errorText = await response.text();
-        const error = new Error(errorText || 'Failed to analyze file');
-        throw error;
+        const errorMessage = errorText || 'Failed to analyze file';
+        throw errorMessage;
       }
 
       const result = await response.json();
@@ -101,9 +101,12 @@ const IndividualFileAnalysis: React.FC = () => {
       if (result.total_suggestions === 0) {
         setError('No refactoring opportunities found in this file. The code quality looks good!');
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('❌ Individual file analysis failed:', err);
-      setError(err.message || 'Failed to analyze file');
+      const errorMessage = (err && typeof err === 'object' && 'message' in err)
+        ? String(err.message)
+        : 'Failed to analyze file';
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
