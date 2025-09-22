@@ -80,11 +80,14 @@ const IndividualFileAnalysis: React.FC = () => {
     console.log('🔍 Starting individual file analysis for:', filePath);
 
     try {
-      const response = await fetch(`http://localhost:8000/api/v1/analyze/file?file_path=${encodeURIComponent(filePath.trim())}`, {
+      const response = await fetch('http://localhost:8000/api/v1/analyze/file', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
+        body: JSON.stringify({
+          file_path: filePath.trim()
+        }),
       });
 
       if (!response.ok) {
