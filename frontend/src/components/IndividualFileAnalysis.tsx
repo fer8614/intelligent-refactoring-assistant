@@ -88,8 +88,9 @@ const IndividualFileAnalysis: React.FC = () => {
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.detail || 'Failed to analyze file');
+        const errorText = await response.text();
+        const error = new Error(errorText || 'Failed to analyze file');
+        throw error;
       }
 
       const result = await response.json();
