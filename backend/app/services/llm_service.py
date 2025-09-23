@@ -100,26 +100,26 @@ class LLMService:
     
     def _initialize_provider(self):
         """Initialize the LLM provider based on configuration"""
-        provider = os.getenv('DEFAULT_LLM_PROVIDER', 'mock').lower()
-        
+        provider = settings.DEFAULT_LLM_PROVIDER.lower()
+
         if provider == 'mock':
             # Mock provider for testing without API keys
             return None
-        
+
         elif provider == 'openai':
-            api_key = os.getenv('OPENAI_API_KEY')
+            api_key = settings.OPENAI_API_KEY
             if not api_key:
                 logger.warning("OpenAI API key not configured, using mock responses")
                 return None
             return OpenAIProvider(api_key=api_key)
-        
+
         elif provider == 'anthropic':
-            api_key = os.getenv('ANTHROPIC_API_KEY')
+            api_key = settings.ANTHROPIC_API_KEY
             if not api_key:
                 logger.warning("Anthropic API key not configured, using mock responses")
                 return None
             return AnthropicProvider(api_key=api_key)
-        
+
         else:
             logger.warning(f"Unsupported LLM provider: {provider}, using mock responses")
             return None
@@ -136,7 +136,9 @@ class LLMService:
                 
                 return LLMResponse(
                     content=content,
-                    model="mock-model",
+                    model_used="mock-model",
+                    tokens_used=0,
+                    confidence=0.8,
                     processing_time=processing_time,
                     success=True
                 )
@@ -146,7 +148,9 @@ class LLMService:
             
             return LLMResponse(
                 content=content,
-                model=self.provider.get_model_name(),
+                model_used=self.provider.get_model_name(),
+                tokens_used=0,
+                confidence=0.9,
                 processing_time=processing_time,
                 success=True
             )
@@ -156,7 +160,9 @@ class LLMService:
             
             return LLMResponse(
                 content=f"Error generating response: {str(e)}",
-                model=self.provider.get_model_name() if self.provider else "unknown",
+                model_used=self.provider.get_model_name() if self.provider else "unknown",
+                tokens_used=0,
+                confidence=0.0,
                 processing_time=processing_time,
                 success=False,
                 error=str(e)

@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, UploadFile, File, Depends
 from typing import List, Optional
 import logging
 import asyncio
+import os
 from datetime import datetime
 from dataclasses import asdict
 
@@ -422,26 +423,46 @@ async def get_status():
         "timestamp": datetime.utcnow().isoformat()
     }
 
-@router.post("/analyze/file")
-async def analyze_individual_file(request: FileAnalysisRequest):
+@router.get("/test/llm-config")
+async def test_llm_configuration():
     """
-    Analyze an individual file for refactoring opportunities
+    Simple test endpoint to verify LLM configuration
     """
-    logger.info(f"Starting individual file analysis for: {request.file_path}")
-    
     try:
-        file_analyzer = FileAnalyzer()
-        result = file_analyzer.analyze_file(request.file_path)
-        
-        logger.info(f"Individual file analysis completed successfully for: {request.file_path}")
-        return asdict(result)
-        
-    except FileNotFoundError as e:
-        logger.error(f"File not found: {e}")
-        raise HTTPException(status_code=404, detail=str(e))
-    except ValueError as e:
-        logger.error(f"Invalid file path: {e}")
-        raise HTTPException(status_code=400, detail=str(e))
+        llm_service = get_llm_service()
+
+        # Check provider configuration
+        provider_info = {
+            "provider_configured": llm_service.provider is not None,
+            "provider_type": "mock" if llm_service.provider is None else "real_ai",
+            "env_provider": os.getenv('DEFAULT_LLM_PROVIDER', 'not_set'),
+            "has_openai_key": bool(os.getenv('OPENAI_API_KEY')),
+            "has_anthropic_key": bool(os.getenv('ANTHROPIC_API_KEY'))
+        }
+
+        # Test with a simple prompt
+        test_prompt = "Hello, please respond with 'AI WORKING' if you are a real AI model."
+
+        response = await llm_service.generate_response(test_prompt)
+
+        # Check if response indicates real AI
+        is_real_ai = (
+            llm_service.provider is not None and
+            "mock" not in response.model_used.lower() and
+            "AI WORKING" in response.content.upper()
+        )
+
+        return {
+            "provider_info": provider_info,
+            "test_response": {
+                "model": response.model_used,
+                "content_preview": response.content[:200] + "..." if len(response.content) > 200 else response.content
+            },
+            "status": "success"
+        }
+
     except Exception as e:
-        logger.error(f"Individual file analysis failed: {e}")
-        raise HTTPException(status_code=500, detail="Internal server error")
+        return {
+            "error": str(e),
+            "status": "failed"
+        }
