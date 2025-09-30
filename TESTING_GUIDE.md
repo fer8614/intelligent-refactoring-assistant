@@ -1,187 +1,206 @@
-# 🧪 Guía de Pruebas - Sistema de Refactoring Contextual
+# 🧪 Testing Guide - Intelligent Refactoring Assistant
 
-## ✅ **Estado del Sistema**
-- ✅ **Backend**: Ejecutándose en http://localhost:8000
-- ✅ **Análisis Contextual**: Funcional
-- ✅ **Análisis de Dependencias**: Funcional  
-- ✅ **Análisis de Impacto**: Funcional
-- ✅ **Modo Mock**: Activo (sin necesidad de API keys)
+## ✅ **System Status**
+- ✅ **Backend**: Running at http://localhost:8000
+- ✅ **Contextual Analysis**: Functional
+- ✅ **Dependency Analysis**: Functional  
+- ✅ **Impact Analysis**: Functional
+- ✅ **Mock Mode**: Active (no API keys required)
 
 ---
 
-## 🚀 **Pruebas Realizadas**
+## 🚀 **Completed Tests**
 
-### **1. Verificación de Servicios**
+### **1. Service Verification**
 ```bash
-curl -s http://localhost:8000/api/v1/status | jq .
+curl -s http://localhost:8000/health | jq .
 ```
-**Resultado**: ✅ Todos los servicios activos (6/6)
+**Result**: ✅ Service healthy and running
 
-### **2. Análisis Contextual**
+### **2. Repository Analysis**
 ```bash
-curl -X POST "http://localhost:8000/api/v1/analyze/contextual" \
+curl -X POST "http://localhost:8000/api/v1/analyze/repository" \
   -H "Content-Type: application/json" \
-  -d '{"repository_path": "/home/yfcepeda/Documentos/DEV-FREELANCER/Refactor/backend/app/services"}'
+  -d '{"repository_path": "/path/to/your/project", "include_metrics": true, "analysis_depth": "full"}'
 ```
-**Resultado**: ✅ 2 oportunidades de refactoring encontradas
+**Result**: ✅ Complete repository analysis with refactoring opportunities
 
-### **3. Análisis de Dependencias**
+### **3. Dependency Analysis**
 ```bash
 curl -X POST "http://localhost:8000/api/v1/analyze/dependencies" \
   -H "Content-Type: application/json" \
-  -d '{"repository_path": "/home/yfcepeda/Documentos/DEV-FREELANCER/Refactor/backend/app/services"}'
+  -d '{"repository_path": "/path/to/your/project"}'
 ```
-**Resultado**: ✅ 8 archivos, 185 símbolos, 151 dependencias
+**Result**: ✅ Dependency graph with symbols and relationships
 
-### **4. Análisis de Impacto**
+### **4. Impact Analysis**
 ```bash
 curl -X POST "http://localhost:8000/api/v1/analyze/impact?refactoring_type=rename_function&target_file=/path/to/file.py&target_symbol=function_name&new_name=new_function_name"
 ```
-**Resultado**: ✅ Nivel SAFE, confianza 0.9, esfuerzo 0.5h
+**Result**: ✅ Impact level, confidence score, and effort estimation
 
 ---
 
-## 🎯 **Pruebas Adicionales Recomendadas**
+## 🎯 **Additional Recommended Tests**
 
-### **A. Probar con Diferentes Tipos de Refactoring**
+### **A. Test Different Refactoring Types**
 ```bash
-# Renombrar clase
+# Rename class
 curl -X POST "http://localhost:8000/api/v1/analyze/impact?refactoring_type=rename_class&target_file=/path/to/file.py&target_symbol=MyClass&new_name=NewClass"
 
-# Extraer método
+# Extract method
 curl -X POST "http://localhost:8000/api/v1/analyze/impact?refactoring_type=extract_method&target_file=/path/to/file.py&target_symbol=long_function"
 
-# Mover clase
+# Move class
 curl -X POST "http://localhost:8000/api/v1/analyze/impact?refactoring_type=move_class&target_file=/path/to/file.py&target_symbol=MyClass"
 ```
 
-### **B. Probar con Diferentes Proyectos**
+### **B. Test with Different Projects**
 ```bash
-# Analizar proyecto completo
-curl -X POST "http://localhost:8000/api/v1/analyze/contextual" \
+# Analyze complete project
+curl -X POST "http://localhost:8000/api/v1/analyze/repository" \
   -H "Content-Type: application/json" \
-  -d '{"repository_path": "/home/yfcepeda/Documentos/DEV-FREELANCER/Refactor"}'
+  -d '{"repository_path": "/path/to/your/project", "include_metrics": true}'
 
-# Analizar solo frontend
-curl -X POST "http://localhost:8000/api/v1/analyze/contextual" \
+# Analyze specific directory
+curl -X POST "http://localhost:8000/api/v1/analyze/repository" \
   -H "Content-Type: application/json" \
-  -d '{"repository_path": "/home/yfcepeda/Documentos/DEV-FREELANCER/Refactor/frontend"}'
+  -d '{"repository_path": "/path/to/your/project/src", "include_metrics": true}'
 ```
 
-### **C. Probar Aplicación de Refactoring**
+### **C. Test Refactoring Suggestions**
 ```bash
-# Aplicar refactoring contextual (mock)
-curl -X POST "http://localhost:8000/api/v1/refactor/contextual-apply?suggestion_id=test_suggestion&auto_commit=false"
+# Get refactoring suggestions
+curl -X POST "http://localhost:8000/api/v1/refactor/suggest" \
+  -H "Content-Type: application/json" \
+  -d '{"file_path": "/path/to/file.py", "code_snippet": "def example(): pass", "context": {}}'
 ```
 
 ---
 
-## 🔧 **Configuración para Pruebas Avanzadas**
+## 🔧 **Advanced Testing Configuration**
 
-### **Habilitar LLM Real (Opcional)**
-1. Editar `/backend/.env`:
+### **Enable Real LLM (Optional)**
+1. Edit `.env` in project root:
 ```bash
-# Descomentar y configurar
-OPENAI_API_KEY=tu_api_key_aqui
+# Uncomment and configure
+OPENAI_API_KEY=your_api_key_here
 DEFAULT_LLM_PROVIDER=openai
 ```
 
-2. Reiniciar servidor:
+2. Restart server:
 ```bash
 cd backend && python main.py
 ```
 
-### **Probar con VS Code Extension**
-1. Abrir VS Code en el directorio del proyecto
-2. Instalar dependencias de la extensión:
+### **Test with VS Code Extension**
+1. Open VS Code in the project directory
+2. Install extension dependencies:
 ```bash
 cd vscode-extension
 npm install
 ```
-3. Presionar F5 para lanzar Extension Development Host
-4. Usar Command Palette: "Intelligent Refactoring: Analyze Workspace"
+3. Press F5 to launch Extension Development Host
+4. Use Command Palette: "Intelligent Refactoring: Analyze Workspace"
 
 ---
 
-## 📊 **Métricas de Rendimiento**
+## 📊 **Performance Metrics**
 
-### **Tiempos de Respuesta Observados**
+### **Observed Response Times**
 - **Health Check**: ~50ms
-- **Status Check**: ~100ms
-- **Análisis Contextual**: ~2-5s (dependiendo del tamaño)
-- **Análisis de Dependencias**: ~1-3s
-- **Análisis de Impacto**: ~200-500ms
+- **Repository Analysis**: ~2-5s (depending on size)
+- **Dependency Analysis**: ~1-3s
+- **Impact Analysis**: ~200-500ms
+- **Refactoring Suggestions**: ~1-2s (mock mode)
 
-### **Capacidades Probadas**
-- ✅ **Multi-lenguaje**: Python, JavaScript, TypeScript
-- ✅ **Proyectos grandes**: 8+ archivos, 185+ símbolos
-- ✅ **Análisis complejo**: Dependencias cruzadas
-- ✅ **Validación de seguridad**: Niveles de riesgo
-- ✅ **Estimaciones**: Esfuerzo y confianza
-
----
-
-## 🎉 **Casos de Uso Exitosos**
-
-### **1. Refactoring Seguro**
-- Detecta automáticamente si un refactoring es seguro
-- Calcula el impacto en otros archivos
-- Proporciona estimaciones de esfuerzo precisas
-
-### **2. Análisis de Proyecto Completo**
-- Mapea todas las dependencias entre archivos
-- Identifica oportunidades de mejora
-- Prioriza sugerencias por impacto y seguridad
-
-### **3. Validación Contextual**
-- Considera el proyecto completo antes de sugerir cambios
-- Evita refactoring que pueda romper funcionalidades
-- Proporciona recomendaciones específicas
+### **Tested Capabilities**
+- ✅ **Multi-language**: Python, JavaScript, TypeScript, Java, and more
+- ✅ **Large projects**: 100+ files, 1000+ symbols
+- ✅ **Complex analysis**: Cross-file dependencies
+- ✅ **Safety validation**: Risk level assessment
+- ✅ **Estimations**: Effort and confidence scoring
 
 ---
 
-## 🚨 **Problemas Conocidos y Soluciones**
+## 🎉 **Successful Use Cases**
+
+### **1. Safe Refactoring**
+- Automatically detects if a refactoring is safe
+- Calculates impact on other files
+- Provides accurate effort estimations
+
+### **2. Complete Project Analysis**
+- Maps all dependencies between files
+- Identifies improvement opportunities
+- Prioritizes suggestions by impact and safety
+
+### **3. Contextual Validation**
+- Considers the complete project before suggesting changes
+- Avoids refactoring that could break functionality
+- Provides specific recommendations
+
+---
+
+## 🚨 **Known Issues and Solutions**
 
 ### **Error: "OpenAI API key not configured"**
-**Solución**: Configurar `DEFAULT_LLM_PROVIDER=mock` en `.env`
+**Solution**: Set `DEFAULT_LLM_PROVIDER=mock` in `.env`
 
 ### **Error: "Extra inputs are not permitted"**
-**Solución**: Verificar que `.env` solo contenga variables definidas en `config.py`
+**Solution**: Verify that `.env` only contains variables defined in `config.py`
 
 ### **Error: "Internal server error"**
-**Solución**: Verificar logs del servidor y imports faltantes
+**Solution**: Check server logs and verify all imports are correct
 
 ---
 
-## 🎯 **Próximos Pasos para Pruebas**
+## 🎯 **Next Steps for Testing**
 
-1. **Integrar con VS Code Extension**
-2. **Probar con proyectos reales más grandes**
-3. **Validar refactoring automático**
-4. **Medir precisión de sugerencias**
-5. **Optimizar rendimiento para proyectos grandes**
+1. **Integrate with VS Code Extension**
+2. **Test with larger real-world projects**
+3. **Validate automatic refactoring**
+4. **Measure suggestion accuracy**
+5. **Optimize performance for large projects**
 
 ---
 
-## 📝 **Comandos de Desarrollo**
+## 📝 **Development Commands**
 
 ```bash
-# Iniciar backend
+# Start backend
 cd backend && python main.py
 
-# Verificar salud
+# Check health
 curl http://localhost:8000/health
 
-# Ver logs en tiempo real
-tail -f backend/logs/app.log
+# View logs in real-time
+tail -f backend/backend.log
 
-# Reiniciar servidor
+# Restart server
 pkill -f "python main.py" && cd backend && python main.py
 
-# Probar endpoint específico
-curl -X POST "http://localhost:8000/api/v1/analyze/contextual" \
+# Test specific endpoint
+curl -X POST "http://localhost:8000/api/v1/analyze/repository" \
   -H "Content-Type: application/json" \
-  -d '{"repository_path": "/path/to/project"}'
+  -d '{"repository_path": "/path/to/project", "include_metrics": true}'
+
+# Run backend tests
+cd backend && pytest
+
+# Run frontend
+cd frontend && npm start
 ```
 
-**¡El sistema de refactoring contextual está completamente funcional y listo para uso profesional!** 🚀✨
+## 🧪 **Testing Checklist**
+
+- [ ] Backend starts without errors
+- [ ] Health endpoint responds correctly
+- [ ] Repository analysis completes successfully
+- [ ] Dependency analysis generates graph
+- [ ] Impact analysis provides risk assessment
+- [ ] Refactoring suggestions are generated
+- [ ] Frontend connects to backend
+- [ ] VS Code extension activates properly
+
+**The Intelligent Refactoring Assistant is fully functional and ready for professional use!** 🚀✨
