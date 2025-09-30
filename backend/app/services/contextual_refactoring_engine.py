@@ -113,7 +113,7 @@ class ContextualRefactoringEngine:
 
         return source_files
 
-    def _get_source_files_for_refactoring(self, file_path: Path) -> List[ContextualRefactoringSuggestion]:
+    def _analyze_file_for_refactoring(self, file_path: Path) -> List[ContextualRefactoringSuggestion]:
         """Analyze a single file for refactoring opportunities with context"""
         suggestions = []
         
@@ -124,18 +124,14 @@ class ContextualRefactoringEngine:
             logger.info(f"Analyzing file {file_path} with {len(content)} characters")
             
             if file_path.suffix == '.py':
-                tree = ast.parse(content)
-                visitor = RefactoringVisitor(self, file_path)
-                visitor.visit(tree)
-                
-                logger.info(f"Found {len(visitor.suggestions)} suggestions for {file_path}")
-                
-                return visitor.suggestions
+                suggestions.extend(self._analyze_python_file(file_path, content))
             elif file_path.suffix in {'.js', '.ts', '.jsx', '.tsx'}:
                 suggestions.extend(self._analyze_javascript_file(file_path, content))
             elif file_path.suffix == '.java':
                 suggestions.extend(self._analyze_java_file(file_path, content))
-        
+            
+            logger.info(f"Found {len(suggestions)} suggestions for {file_path}")
+            
         except Exception as e:
             logger.error(f"Error analyzing file {file_path}: {e}")
             return []
@@ -292,7 +288,8 @@ class ContextualRefactoringEngine:
                 return complexity + visitor.complexity
             
             def _create_extract_method_suggestion(self, node, file_path):
-                return self.engine._create_contextual_suggestion(
+                import asyncio
+                return asyncio.run(self.engine._create_contextual_suggestion(
                     RefactoringType.EXTRACT_METHOD,
                     f"extract_method_{node.name}",
                     str(file_path),
@@ -301,10 +298,11 @@ class ContextualRefactoringEngine:
                     f"Extract method from long function '{node.name}'",
                     "Long functions are harder to understand and maintain. Consider extracting logical blocks into separate methods.",
                     {"function_name": node.name, "complexity": self._calculate_cyclomatic_complexity(node)}
-                )
+                ))
             
             def _create_simplify_function_suggestion(self, node, file_path):
-                return self.engine._create_contextual_suggestion(
+                import asyncio
+                return asyncio.run(self.engine._create_contextual_suggestion(
                     RefactoringType.RENAME_FUNCTION,  # Placeholder, would be SIMPLIFY_FUNCTION
                     f"simplify_{node.name}",
                     str(file_path),
@@ -313,13 +311,14 @@ class ContextualRefactoringEngine:
                     f"Simplify complex function '{node.name}'",
                     "Complex functions with high cyclomatic complexity are prone to bugs and hard to test.",
                     {"function_name": node.name, "complexity": self._calculate_cyclomatic_complexity(node)}
-                )
+                ))
             
             def _create_extract_common_code_suggestion(self, node, file_path):
                 return None  # Placeholder for duplicate code detection
             
             def _create_extract_class_suggestion(self, node, file_path):
-                return self.engine._create_contextual_suggestion(
+                import asyncio
+                return asyncio.run(self.engine._create_contextual_suggestion(
                     RefactoringType.EXTRACT_CLASS,
                     f"extract_class_{node.name}",
                     str(file_path),
@@ -328,10 +327,11 @@ class ContextualRefactoringEngine:
                     f"Extract functionality from large class '{node.name}'",
                     "Large classes violate the Single Responsibility Principle. Consider extracting related functionality into separate classes.",
                     {"class_name": node.name, "method_count": len([n for n in node.body if isinstance(n, ast.FunctionDef)])}
-                )
+                ))
             
             def _create_split_class_suggestion(self, node, file_path):
-                return self.engine._create_contextual_suggestion(
+                import asyncio
+                return asyncio.run(self.engine._create_contextual_suggestion(
                     RefactoringType.EXTRACT_CLASS,
                     f"split_class_{node.name}",
                     str(file_path),
@@ -340,7 +340,7 @@ class ContextualRefactoringEngine:
                     f"Split god class '{node.name}' into focused classes",
                     "Classes with too many responsibilities are hard to maintain. Consider splitting into multiple focused classes.",
                     {"class_name": node.name, "responsibility_count": "multiple"}
-                )
+                ))
         
         visitor = RefactoringVisitor(self)
         visitor.visit(tree)
@@ -370,7 +370,7 @@ class ContextualRefactoringEngine:
                             break
                 
                 if func_lines > 25:
-                    suggestion = self._create_contextual_suggestion(
+                    suggestion = asyncio.run(self._create_contextual_suggestion(
                         RefactoringType.EXTRACT_METHOD,
                         f"extract_method_line_{line_num}",
                         str(file_path),
@@ -379,7 +379,7 @@ class ContextualRefactoringEngine:
                         "Extract method from long function",
                         "Long functions are harder to understand and maintain.",
                         {"estimated_lines": func_lines}
-                    )
+                    ))
                     if suggestion:
                         suggestions.append(suggestion)
         
@@ -403,8 +403,8 @@ class ContextualRefactoringEngine:
                 class_line_count = 0
             elif in_class:
                 class_line_count += 1
-                if '}' in line and class_line_count > 100:
-                    suggestion = self._create_contextual_suggestion(
+                if class_line_count > 100:
+                    suggestion = asyncio.run(self._create_contextual_suggestion(
                         RefactoringType.EXTRACT_CLASS,
                         f"extract_class_line_{class_start}",
                         str(file_path),
@@ -413,14 +413,14 @@ class ContextualRefactoringEngine:
                         "Extract functionality from large class",
                         "Large classes violate the Single Responsibility Principle.",
                         {"estimated_lines": class_line_count}
-                    )
+                    ))
                     if suggestion:
                         suggestions.append(suggestion)
                     in_class = False
         
         return suggestions
     
-    def _create_contextual_suggestion(
+    async def _create_contextual_suggestion(
         self,
         refactoring_type: RefactoringType,
         suggestion_id: str,
@@ -471,7 +471,7 @@ class ContextualRefactoringEngine:
         safety_validation = self.impact_analyzer.validate_refactoring_safety(impact_analysis)
         
         # Generate improved code using LLM
-        suggested_code = self._generate_improved_code(
+        suggested_code = await self._generate_improved_code(
             original_code, refactoring_type, description, additional_params
         )
         
@@ -506,28 +506,44 @@ class ContextualRefactoringEngine:
             }
         )
     
-    def _generate_improved_code(
+    async def _generate_improved_code(
         self,
         original_code: str,
         refactoring_type: RefactoringType,
         description: str,
         additional_params: Dict[str, Any]
     ) -> str:
-        """Generate improved code using LLM"""
+        """Generate improved code using OpenAI LLM"""
         try:
-            # Use the correct LLM service method
-            import asyncio
-            suggestions = asyncio.run(self.llm_service.analyze_code_for_refactoring(
-                original_code, "temp_file.py", {"refactoring_type": refactoring_type.value}
-            ))
-
-            # Return the suggested code from the first suggestion if available
-            if suggestions and len(suggestions) > 0:
-                return suggestions[0].suggested_code
-            else:
-                return original_code
+            prompt = f"""
+            Refactoring task: {refactoring_type.value}
+            Description: {description}
+            
+            Original code:
+            ```
+            {original_code}
+            ```
+            
+            Please provide the improved version of this code following the refactoring suggestion.
+            Return only the improved code without explanations.
+            """
+            
+            response = await self.llm_service.generate_response(prompt)
+            
+            # Extract code from response
+            if '```' in response.content:
+                code_blocks = response.content.split('```')
+                for i, block in enumerate(code_blocks):
+                    if i % 2 == 1:  # Odd indices are code blocks
+                        lines = block.strip().split('\n')
+                        if lines and lines[0].strip() in ['python', 'javascript', 'java', 'typescript']:
+                            return '\n'.join(lines[1:])
+                        return block.strip()
+            
+            return response.content.strip()
+            
         except Exception as e:
-            logger.warning(f"LLM code generation failed: {e}")
+            logger.warning(f"OpenAI code generation failed: {e}")
             return original_code
     
     def _generate_explanation(self, refactoring_type: RefactoringType, impact_analysis: RefactoringImpact) -> str:
