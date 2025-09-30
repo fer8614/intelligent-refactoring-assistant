@@ -1,32 +1,72 @@
-# Intelligent Refactoring Assistant
+<div align="center">
 
-An AI-powered refactoring assistant that provides repository-wide code analysis and intelligent refactoring suggestions integrated into CI/CD pipelines and code review processes.
+# 🔧 Intelligent Refactoring Assistant
 
-## Overview
+### AI-Powered Code Analysis & Refactoring Suggestions
 
-The Intelligent Refactoring Assistant addresses the critical challenge of technical debt management in modern software development. Unlike existing tools that operate at file or snippet level, this assistant provides holistic repository-wide analysis combined with LLM intelligence to offer proactive refactoring suggestions.
+[![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)](https://www.python.org/downloads/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.104+-green.svg)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-18+-61DAFB.svg)](https://reactjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5+-3178C6.svg)](https://www.typescriptlang.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](http://makeapullrequest.com)
 
-## Key Features
+[Features](#-key-features) • [Demo](#-demo) • [Installation](#-quick-start) • [Documentation](#-documentation) • [Contributing](#-contributing)
+
+</div>
+
+---
+
+## 📖 Overview
+
+An AI-powered refactoring assistant that provides **repository-wide code analysis** and intelligent refactoring suggestions integrated into CI/CD pipelines and code review processes.
+
+The Intelligent Refactoring Assistant addresses the critical challenge of **technical debt management** in modern software development. Unlike existing tools that operate at file or snippet level, this assistant provides **holistic repository-wide analysis** combined with LLM intelligence to offer proactive refactoring suggestions.
+
+## ✨ Key Features
+
+<table>
+<tr>
+<td width="50%">
 
 ### 🧠 Repository-Wide Intelligence
-- Complete codebase indexing and semantic understanding
-- Cross-file dependency analysis
-- Architectural pattern recognition
+- ✅ Complete codebase indexing and semantic understanding
+- ✅ Cross-file dependency analysis
+- ✅ Architectural pattern recognition
+- ✅ Multi-language support (Python, JavaScript, TypeScript, and more)
+
+</td>
+<td width="50%">
 
 ### 🤖 AI-Powered Suggestions
-- LLM-based refactoring recommendations
-- Context-aware code improvements
-- Natural language explanations of technical debt
+- ✅ LLM-based refactoring recommendations (GPT-4, Claude)
+- ✅ Context-aware code improvements
+- ✅ Natural language explanations of technical debt
+- ✅ Confidence scoring for suggestions
+
+</td>
+</tr>
+<tr>
+<td width="50%">
 
 ### 🔄 Proactive Integration
-- CI/CD pipeline integration
-- Automated code review suggestions
-- Pull request enhancement
+- ✅ CI/CD pipeline integration ready
+- ✅ Automated code review suggestions
+- ✅ Pull request enhancement
+- ✅ VS Code extension available
+
+</td>
+<td width="50%">
 
 ### 📊 Technical Debt Visualization
-- ROI calculations for refactoring efforts
-- Technical debt metrics and tracking
-- Business impact translation
+- ✅ ROI calculations for refactoring efforts
+- ✅ Technical debt metrics and tracking
+- ✅ Business impact translation
+- ✅ Interactive web dashboard
+
+</td>
+</tr>
+</table>
 
 ## Architecture
 
