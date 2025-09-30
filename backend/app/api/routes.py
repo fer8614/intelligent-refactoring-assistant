@@ -432,7 +432,7 @@ async def analyze_individual_file(request: FileAnalysisRequest):
 
     try:
         file_analyzer = FileAnalyzer()
-        result = file_analyzer.analyze_file(request.file_path)
+        result = await file_analyzer.analyze_file(request.file_path)
 
         logger.info(f"Individual file analysis completed successfully for: {request.file_path}")
         return asdict(result)
