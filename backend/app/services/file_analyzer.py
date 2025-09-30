@@ -56,7 +56,7 @@ class FileAnalyzer:
         self.dependency_analyzer = DependencyAnalyzer()
         self.impact_analyzer = ImpactAnalyzer(self.dependency_analyzer)
     
-    def analyze_file(self, file_path: str) -> FileAnalysisResponse:
+    async def analyze_file(self, file_path: str) -> FileAnalysisResponse:
         """Analyze a single file for refactoring opportunities"""
         logger.info(f"Starting file analysis for: {file_path}")
         
@@ -69,7 +69,7 @@ class FileAnalyzer:
             raise ValueError(f"Path is not a file: {file_path}")
         
         # Analyze the file
-        suggestions = self._analyze_file_for_refactoring(file_path)
+        suggestions = await self._analyze_file_for_refactoring(file_path)
         
         # Calculate metrics
         total_suggestions = len(suggestions)
@@ -108,7 +108,7 @@ class FileAnalyzer:
             summary=summary
         )
     
-    def _analyze_file_for_refactoring(self, file_path: Path) -> List[FileRefactoringSuggestion]:
+    async def _analyze_file_for_refactoring(self, file_path: Path) -> List[FileRefactoringSuggestion]:
         """Analyze a single file for refactoring opportunities"""
         suggestions = []
         
@@ -119,11 +119,11 @@ class FileAnalyzer:
             logger.info(f"Analyzing file {file_path} with {len(content)} characters")
             
             if file_path.suffix == '.py':
-                suggestions.extend(self._analyze_python_file(file_path, content))
+                suggestions.extend(await self._analyze_python_file(file_path, content))
             elif file_path.suffix in {'.js', '.ts', '.jsx', '.tsx'}:
-                suggestions.extend(self._analyze_javascript_file(file_path, content))
+                suggestions.extend(await self._analyze_javascript_file(file_path, content))
             elif file_path.suffix == '.java':
-                suggestions.extend(self._analyze_java_file(file_path, content))
+                suggestions.extend(await self._analyze_java_file(file_path, content))
             
             logger.info(f"Found {len(suggestions)} suggestions for {file_path}")
             
@@ -132,107 +132,96 @@ class FileAnalyzer:
         
         return suggestions
     
-    def _analyze_python_file(self, file_path: Path, content: str) -> List[FileRefactoringSuggestion]:
+    async def _analyze_python_file(self, file_path: Path, content: str) -> List[FileRefactoringSuggestion]:
         """Analyze Python file for refactoring opportunities"""
         suggestions = []
         
         try:
             tree = ast.parse(content)
             
-            class FileRefactoringVisitor(ast.NodeVisitor):
-                def __init__(self, analyzer, file_path):
-                    self.analyzer = analyzer
-                    self.file_path = file_path
-                    self.suggestions = []
+            # Collect nodes to analyze
+            function_nodes = []
+            class_nodes = []
+            
+            for node in ast.walk(tree):
+                if isinstance(node, ast.FunctionDef):
+                    function_nodes.append(node)
+                elif isinstance(node, ast.ClassDef):
+                    class_nodes.append(node)
+            
+            # Analyze function nodes
+            for node in function_nodes:
+                logger.info(f"Analyzing function '{node.name}' with {len(node.body)} statements")
                 
-                def visit_FunctionDef(self, node):
-                    logger.info(f"Analyzing function '{node.name}' with {len(node.body)} statements")
-                    
-                    # Check for long functions
-                    if len(node.body) > 5:
-                        logger.info(f"Function '{node.name}' is long, creating suggestion")
-                        suggestion = self._create_extract_method_suggestion(node)
-                        if suggestion:
-                            self.suggestions.append(suggestion)
-                    
-                    # Check for complex functions
-                    complexity = self._calculate_complexity(node)
-                    if complexity > 3:
-                        suggestion = self._create_simplify_function_suggestion(node, complexity)
-                        if suggestion:
-                            self.suggestions.append(suggestion)
-                    
-                    self.generic_visit(node)
-                
-                def visit_ClassDef(self, node):
-                    # Check for large classes
-                    method_count = sum(1 for n in node.body if isinstance(n, ast.FunctionDef))
-                    if method_count > 3:
-                        suggestion = self._create_split_class_suggestion(node, method_count)
-                        if suggestion:
-                            self.suggestions.append(suggestion)
-                    
-                    self.generic_visit(node)
-                
-                def _calculate_complexity(self, node):
-                    complexity = 1
-                    for child in ast.walk(node):
-                        if isinstance(child, (ast.If, ast.For, ast.While, ast.ExceptHandler)):
-                            complexity += 1
-                    return complexity
-                
-                def _create_extract_method_suggestion(self, node):
-                    return self.analyzer._create_file_suggestion(
+                # Check for long functions
+                if len(node.body) > 5:
+                    logger.info(f"Function '{node.name}' is long, creating suggestion")
+                    suggestion = await self._create_file_suggestion(
                         "extract_method",
                         f"Extract method from long function '{node.name}'",
                         f"Function '{node.name}' has {len(node.body)} statements. Consider extracting logical blocks into separate methods.",
-                        self.file_path,
+                        file_path,
                         node.lineno,
                         node.lineno + len(node.body),
-                        ast.get_source_segment(open(self.file_path).read(), node) or f"def {node.name}(...):\n    # Function body",
+                        ast.get_source_segment(content, node) or f"def {node.name}(...):\n    # Function body",
                         0.8,
                         "2.0 hours",
                         "medium"
                     )
+                    if suggestion:
+                        suggestions.append(suggestion)
                 
-                def _create_simplify_function_suggestion(self, node, complexity):
-                    return self.analyzer._create_file_suggestion(
+                # Check for complex functions
+                complexity = self._calculate_complexity(node)
+                if complexity > 3:
+                    suggestion = await self._create_file_suggestion(
                         "simplify_function",
                         f"Simplify complex function '{node.name}'",
                         f"Function '{node.name}' has cyclomatic complexity of {complexity}. Consider breaking it down into smaller, simpler functions.",
-                        self.file_path,
+                        file_path,
                         node.lineno,
                         node.lineno + len(node.body),
-                        ast.get_source_segment(open(self.file_path).read(), node) or f"def {node.name}(...):\n    # Complex function body",
+                        ast.get_source_segment(content, node) or f"def {node.name}(...):\n    # Complex function body",
                         0.7,
                         "3.0 hours",
                         "high"
                     )
-                
-                def _create_split_class_suggestion(self, node, method_count):
-                    return self.analyzer._create_file_suggestion(
+                    if suggestion:
+                        suggestions.append(suggestion)
+            
+            # Analyze class nodes
+            for node in class_nodes:
+                method_count = sum(1 for n in node.body if isinstance(n, ast.FunctionDef))
+                if method_count > 3:
+                    suggestion = await self._create_file_suggestion(
                         "split_class",
                         f"Split large class '{node.name}'",
                         f"Class '{node.name}' has {method_count} methods. Consider splitting it into smaller, more focused classes.",
-                        self.file_path,
+                        file_path,
                         node.lineno,
                         node.lineno + len(node.body),
-                        ast.get_source_segment(open(self.file_path).read(), node) or f"class {node.name}:\n    # Class body",
+                        ast.get_source_segment(content, node) or f"class {node.name}:\n    # Class body",
                         0.6,
                         "4.0 hours",
                         "high"
                     )
-            
-            visitor = FileRefactoringVisitor(self, file_path)
-            visitor.visit(tree)
-            suggestions.extend(visitor.suggestions)
+                    if suggestion:
+                        suggestions.append(suggestion)
             
         except SyntaxError as e:
             logger.warning(f"Syntax error in Python file {file_path}: {e}")
         
         return suggestions
     
-    def _analyze_javascript_file(self, file_path: Path, content: str) -> List[FileRefactoringSuggestion]:
+    def _calculate_complexity(self, node):
+        """Calculate cyclomatic complexity of a function"""
+        complexity = 1
+        for child in ast.walk(node):
+            if isinstance(child, (ast.If, ast.For, ast.While, ast.ExceptHandler)):
+                complexity += 1
+        return complexity
+    
+    async def _analyze_javascript_file(self, file_path: Path, content: str) -> List[FileRefactoringSuggestion]:
         """Analyze JavaScript/TypeScript file for refactoring opportunities"""
         suggestions = []
         lines = content.split('\n')
@@ -254,7 +243,7 @@ class FileAnalyzer:
                             break
                 
                 if func_lines > 15:
-                    suggestion = self._create_file_suggestion(
+                    suggestion = await self._create_file_suggestion(
                         "extract_method",
                         f"Extract method from long function",
                         "Long functions are harder to understand and maintain. Consider extracting logical blocks into separate methods.",
@@ -271,7 +260,7 @@ class FileAnalyzer:
         
         return suggestions
     
-    def _analyze_java_file(self, file_path: Path, content: str) -> List[FileRefactoringSuggestion]:
+    async def _analyze_java_file(self, file_path: Path, content: str) -> List[FileRefactoringSuggestion]:
         """Analyze Java file for refactoring opportunities"""
         suggestions = []
         lines = content.split('\n')
@@ -293,7 +282,7 @@ class FileAnalyzer:
                             break
                 
                 if method_lines > 20:
-                    suggestion = self._create_file_suggestion(
+                    suggestion = await self._create_file_suggestion(
                         "extract_method",
                         f"Extract method from long Java method",
                         "Long methods are harder to understand and maintain. Consider extracting logical blocks into separate methods.",
@@ -310,13 +299,13 @@ class FileAnalyzer:
         
         return suggestions
     
-    def _create_file_suggestion(self, suggestion_type: str, title: str, description: str, 
+    async def _create_file_suggestion(self, suggestion_type: str, title: str, description: str, 
                                file_path: Path, line_start: int, line_end: int, 
                                original_code: str, confidence: float, effort: str, priority: str) -> FileRefactoringSuggestion:
         """Create a file refactoring suggestion"""
         
         # Generate improved code using LLM
-        suggested_code = self._generate_improved_code(original_code, suggestion_type, description)
+        suggested_code = await self._generate_improved_code(original_code, suggestion_type, description)
         
         # Generate explanation
         explanation = self._generate_explanation(suggestion_type, description)
@@ -342,7 +331,7 @@ class FileAnalyzer:
             auto_applicable=auto_applicable
         )
     
-    def _generate_improved_code(self, original_code: str, suggestion_type: str, description: str) -> str:
+    async def _generate_improved_code(self, original_code: str, suggestion_type: str, description: str) -> str:
         """Generate improved code using LLM"""
         try:
             prompt = f"""
@@ -358,11 +347,11 @@ class FileAnalyzer:
             Return only the improved code without explanations.
             """
             
-            response = self.llm_service.generate_response(prompt)
+            response = await self.llm_service.generate_response(prompt)
             
             # Extract code from response (simple heuristic)
-            if '```' in response:
-                code_blocks = response.split('```')
+            if '```' in response.content:
+                code_blocks = response.content.split('```')
                 for i, block in enumerate(code_blocks):
                     if i % 2 == 1:  # Odd indices are code blocks
                         # Remove language identifier if present
@@ -371,7 +360,7 @@ class FileAnalyzer:
                             return '\n'.join(lines[1:])
                         return block.strip()
             
-            return response.strip()
+            return response.content.strip()
             
         except Exception as e:
             logger.warning(f"Failed to generate improved code: {e}")
