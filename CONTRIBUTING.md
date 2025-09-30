@@ -67,7 +67,9 @@ python -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 
 # Install backend dependencies
-pip install -r backend/requirements.txt
+cd backend
+pip install -r requirements.txt
+cd ..
 
 # Install frontend dependencies
 cd frontend
@@ -75,16 +77,20 @@ npm install
 cd ..
 
 # Copy environment variables
-cp .env.example backend/.env
-# Edit backend/.env with your API keys
+cp .env.example .env
+# Edit .env with your API keys or use DEFAULT_LLM_PROVIDER=mock for testing
 
-# Run tests
+# Run backend tests
 cd backend
 pytest
 cd ..
 
 # Start development servers
-./scripts/start_dev.sh
+# Terminal 1: Backend
+cd backend && python main.py
+
+# Terminal 2: Frontend
+cd frontend && npm start
 ```
 
 ## Pull Request Process
