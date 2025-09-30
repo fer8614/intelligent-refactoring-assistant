@@ -11,7 +11,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](http://makeapullrequest.com)
 
-[Features](#-key-features) • [Demo](#-demo) • [Installation](#-quick-start) • [Documentation](#-documentation) • [Contributing](#-contributing)
+[Features](#-key-features) • [Architecture](#-architecture) • [Quick Start](#-quick-start) • [Tech Stack](#-technology-stack) • [Contributing](#-contributing)
 
 </div>
 
@@ -68,64 +68,141 @@ The Intelligent Refactoring Assistant addresses the critical challenge of **tech
 </tr>
 </table>
 
-## Architecture
+## 🏗️ Architecture
 
-The system is built on three core pillars:
+```mermaid
+graph TB
+    A[Developer] --> B[VS Code Extension / Web UI]
+    B --> C[FastAPI Backend]
+    C --> D[Repository Analyzer]
+    C --> E[LLM Service]
+    C --> F[Refactoring Engine]
+    D --> G[AST Parser]
+    D --> H[Dependency Analyzer]
+    E --> I[OpenAI GPT-4]
+    E --> J[Anthropic Claude]
+    F --> K[Technical Debt Calculator]
+    F --> L[Impact Analyzer]
+    K --> M[Metrics Dashboard]
+    L --> M
+```
 
-1. **Repository-Wide Awareness**: Complete codebase indexing using RAG (Retrieval-Augmented Generation)
-2. **Proactive CI/CD Integration**: Automated suggestions during code review process
-3. **Business Impact Translation**: Converting technical debt into business metrics
+### Core Pillars
 
-## Technology Stack
+1. **🔍 Repository-Wide Awareness**: Complete codebase indexing using RAG (Retrieval-Augmented Generation)
+2. **⚡ Proactive CI/CD Integration**: Automated suggestions during code review process
+3. **💼 Business Impact Translation**: Converting technical debt into business metrics
 
-- **Backend**: Python with FastAPI
-- **AI/ML**: OpenAI GPT-4 / Anthropic Claude with RAG
-- **Code Analysis**: Tree-sitter for AST parsing
-- **Database**: Vector database for code embeddings
-- **Frontend**: React with TypeScript
-- **CI/CD**: GitHub Actions integration
+## 🛠️ Technology Stack
 
-## Quick Start
+<table>
+<tr>
+<td>
+
+**Backend**
+- Python 3.9+
+- FastAPI
+- Uvicorn
+- Pydantic
+
+</td>
+<td>
+
+**Frontend**
+- React 18
+- TypeScript
+- Material-UI
+- Axios
+
+</td>
+<td>
+
+**AI/ML**
+- OpenAI GPT-4
+- Anthropic Claude
+- Python AST
+- RAG Pattern
+
+</td>
+<td>
+
+**DevOps**
+- Git
+- GitHub Actions
+- Docker (planned)
+- VS Code API
+
+</td>
+</tr>
+</table>
+
+## 🚀 Quick Start
 
 ### Prerequisites
 
-- Python 3.9+
-- Node.js 16+
-- Git
-- API key for LLM service (OpenAI/Anthropic)
+- **Python** 3.9 or higher
+- **Node.js** 16 or higher
+- **Git**
+- **OpenAI API Key** or **Anthropic API Key** ([Get one here](https://platform.openai.com/api-keys))
 
 ### Installation
 
+**1. Clone the repository**
 ```bash
-# Clone the repository
-git clone <repository-url>
+git clone https://github.com/YOUR_USERNAME/intelligent-refactoring-assistant.git
 cd intelligent-refactoring-assistant
-
-# Install Python dependencies
-pip install -r requirements.txt
-
-# Install Node.js dependencies
-cd frontend
-npm install
-cd ..
-
-# Set up environment variables
-cp .env.example .env
-# Edit .env with your API keys
 ```
 
-### Usage
-
+**2. Set up the backend**
 ```bash
-# Start the backend server
-python -m uvicorn main:app --reload
+# Create virtual environment
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
 
-# Start the frontend (in another terminal)
+# Install dependencies
+cd backend
+pip install -r requirements.txt
+```
+
+**3. Configure environment variables**
+```bash
+# Copy the example file
+cp .env.example backend/.env
+
+# Edit backend/.env and add your API key
+# OPENAI_API_KEY=your_actual_api_key_here
+```
+
+**4. Set up the frontend**
+```bash
+cd frontend
+npm install
+```
+
+**5. Start the application**
+```bash
+# Terminal 1: Start backend (from project root)
+cd backend
+python -m uvicorn app.main:app --reload --port 8000
+
+# Terminal 2: Start frontend (from project root)
 cd frontend
 npm start
 ```
 
-## Project Structure
+**6. Open your browser**
+```
+http://localhost:3000
+```
+
+### 🎬 Quick Demo
+
+1. **Analyze a repository**: Click "Analyze Repository" and select a local project
+2. **View suggestions**: Browse AI-generated refactoring suggestions
+3. **Apply refactoring**: Review and apply suggestions with one click
+4. **Track metrics**: Monitor technical debt reduction over time
+
+## 📁 Project Structure
 
 ```
 intelligent-refactoring-assistant/
@@ -151,29 +228,70 @@ intelligent-refactoring-assistant/
 └── README.md
 ```
 
-## Contributing
+## 🤝 Contributing
+
+Contributions are what make the open-source community amazing! Any contributions you make are **greatly appreciated**.
+
+Please read our [Contributing Guidelines](CONTRIBUTING.md) for details on our code of conduct and the process for submitting pull requests.
+
+**Quick contribution steps:**
 
 1. Fork the repository
 2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
+3. Commit your changes (`git commit -m 'feat: add amazing feature'`)
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
 
-## License
+See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines.
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+## 📄 License
 
-## Roadmap
+This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
 
+Free to use for personal and commercial projects.
+
+## 🗺️ Roadmap
+
+### ✅ Completed (MVP)
 - [x] Project setup and architecture design
-- [ ] Core refactoring engine implementation
-- [ ] Repository indexing and analysis
-- [ ] LLM integration for suggestions
-- [ ] CI/CD pipeline integration
-- [ ] Web interface development
-- [ ] Technical debt metrics dashboard
+- [x] Core refactoring engine implementation
+- [x] Repository indexing and analysis
+- [x] LLM integration (OpenAI & Anthropic)
+- [x] Web interface with React + TypeScript
+- [x] Individual file analysis
+- [x] Technical debt calculation
+- [x] VS Code extension foundation
+
+### 🚧 In Progress
+- [ ] Enhanced contextual analysis
+- [ ] Batch refactoring operations
+- [ ] Real-time code suggestions
+
+### 📋 Planned
+- [ ] CI/CD pipeline integration (GitHub Actions)
+- [ ] Advanced metrics dashboard
+- [ ] Multi-repository analysis
+- [ ] Team collaboration features
 - [ ] Enterprise features and scaling
+- [ ] Docker containerization
+- [ ] API rate limiting and caching
 
-## Support
+## 💬 Support & Community
 
-For support, please open an issue in the GitHub repository or contact the development team.
+- **Issues**: Found a bug? [Open an issue](https://github.com/YOUR_USERNAME/intelligent-refactoring-assistant/issues)
+- **Discussions**: Have questions? [Start a discussion](https://github.com/YOUR_USERNAME/intelligent-refactoring-assistant/discussions)
+- **Documentation**: Check out our [detailed guides](docs/)
+
+## ⭐ Show Your Support
+
+If you find this project helpful, please consider giving it a ⭐ on GitHub!
+
+---
+
+<div align="center">
+
+**Built with ❤️ by developers, for developers**
+
+[Report Bug](https://github.com/YOUR_USERNAME/intelligent-refactoring-assistant/issues) • [Request Feature](https://github.com/YOUR_USERNAME/intelligent-refactoring-assistant/issues) • [Documentation](docs/)
+
+</div>
