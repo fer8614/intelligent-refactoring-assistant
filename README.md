@@ -1,8 +1,8 @@
 <div align="center">
 
-# 🔧 Intelligent Refactoring Assistant
+# 🤖 REFACTOR AI
 
-### AI-Powered Code Analysis & Refactoring Suggestions
+### Intelligent Code Analysis & AI-Powered Refactoring Assistant
 
 [![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)](https://www.python.org/downloads/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.104+-green.svg)](https://fastapi.tiangolo.com/)
