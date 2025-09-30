@@ -166,11 +166,12 @@ pip install -r requirements.txt
 
 **3. Configure environment variables**
 ```bash
-# Copy the example file
-cp .env.example backend/.env
+# Copy the example file to backend directory
+cp .env.example .env
 
-# Edit backend/.env and add your API key
+# Edit .env and add your API key (optional - can use mock mode)
 # OPENAI_API_KEY=your_actual_api_key_here
+# Or use mock mode for testing: DEFAULT_LLM_PROVIDER=mock
 ```
 
 **4. Set up the frontend**
@@ -181,11 +182,11 @@ npm install
 
 **5. Start the application**
 ```bash
-# Terminal 1: Start backend (from project root)
+# Terminal 1: Start backend (from backend directory)
 cd backend
-python -m uvicorn app.main:app --reload --port 8000
+python main.py
 
-# Terminal 2: Start frontend (from project root)
+# Terminal 2: Start frontend (from frontend directory)
 cd frontend
 npm start
 ```
@@ -208,23 +209,41 @@ http://localhost:3000
 intelligent-refactoring-assistant/
 ├── backend/
 │   ├── app/
-│   │   ├── core/           # Core business logic
-│   │   ├── api/            # API endpoints
-│   │   ├── models/         # Data models
-│   │   ├── services/       # Business services
-│   │   └── utils/          # Utility functions
-│   ├── tests/              # Backend tests
-│   └── requirements.txt    # Python dependencies
+│   │   ├── core/                           # Core configuration
+│   │   ├── api/                            # API endpoints (routes.py)
+│   │   ├── models/                         # Pydantic data models
+│   │   ├── services/                       # Business services
+│   │   │   ├── repository_analyzer.py      # Repository-wide analysis
+│   │   │   ├── refactoring_engine.py       # Refactoring logic
+│   │   │   ├── llm_service.py              # LLM integration
+│   │   │   ├── technical_debt_calculator.py # Technical debt metrics
+│   │   │   ├── contextual_refactoring_engine.py # Context-aware refactoring
+│   │   │   ├── dependency_analyzer.py      # Dependency graph analysis
+│   │   │   ├── impact_analyzer.py          # Impact assessment
+│   │   │   └── file_analyzer.py            # Individual file analysis
+│   │   └── utils/                          # Utility functions
+│   ├── tests/                              # Backend tests
+│   ├── main.py                             # Application entry point
+│   └── requirements.txt                    # Python dependencies
 ├── frontend/
 │   ├── src/
-│   │   ├── components/     # React components
-│   │   ├── services/       # API services
-│   │   ├── hooks/          # Custom hooks
-│   │   └── utils/          # Utility functions
-│   ├── public/             # Static assets
-│   └── package.json        # Node.js dependencies
-├── docs/                   # Documentation
-├── scripts/                # Utility scripts
+│   │   ├── components/                     # React components
+│   │   ├── services/                       # API services
+│   │   ├── hooks/                          # Custom hooks
+│   │   └── utils/                          # Utility functions
+│   ├── public/                             # Static assets
+│   └── package.json                        # Node.js dependencies
+├── vscode-extension/
+│   ├── src/
+│   │   ├── extension.ts                    # Extension entry point
+│   │   ├── providers/                      # VS Code providers
+│   │   └── services/                       # Extension services
+│   ├── media/                              # Dashboard assets
+│   ├── scripts/                            # Build scripts
+│   └── package.json                        # Extension manifest
+├── docs/                                   # Documentation
+├── scripts/                                # Utility scripts
+├── .env.example                            # Environment template
 └── README.md
 ```
 
