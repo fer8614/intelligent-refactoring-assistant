@@ -1,37 +1,37 @@
 # 🚀 VS Code Extension - Intelligent Refactoring Assistant
 
-## 📋 **Resumen Completo**
+## 📋 **Complete Overview**
 
-Hemos creado exitosamente una **extensión completa de VS Code** que integra todas las capacidades del MVP del Asistente Inteligente de Refactoring directamente en el editor.
+A **complete VS Code extension** that integrates all capabilities of the Intelligent Refactoring Assistant MVP directly into the editor.
 
 ---
 
-## 🎯 **Características Implementadas**
+## 🎯 **Implemented Features**
 
-### ✅ **1. Integración Completa con VS Code**
-- **Sidebar Panels**: Paneles dedicados para deuda técnica y sugerencias
-- **Command Palette**: Todos los comandos accesibles via Ctrl+Shift+P
-- **Context Menu**: Click derecho para refactoring rápido
-- **Hover Provider**: Información instantánea al pasar el mouse
-- **Dashboard**: Panel web integrado con métricas y controles
+### ✅ **1. Complete VS Code Integration**
+- **Sidebar Panels**: Dedicated panels for technical debt and suggestions
+- **Command Palette**: All commands accessible via Ctrl+Shift+P
+- **Context Menu**: Right-click for quick refactoring
+- **Hover Provider**: Instant information on hover
+- **Dashboard**: Integrated web panel with metrics and controls
 
-### ✅ **2. Análisis de Código en Tiempo Real**
-- **Repository-wide Analysis**: Análisis completo del workspace
-- **File-level Analysis**: Análisis de archivos individuales
-- **Auto-analysis**: Análisis automático al guardar (configurable)
-- **Multi-language Support**: 9+ lenguajes soportados
+### ✅ **2. Real-time Code Analysis**
+- **Repository-wide Analysis**: Complete workspace analysis
+- **File-level Analysis**: Individual file analysis
+- **Auto-analysis**: Automatic analysis on save (configurable)
+- **Multi-language Support**: Python, JavaScript, TypeScript, Java, and more
 
-### ✅ **3. Sugerencias Inteligentes**
-- **AI-powered Suggestions**: Sugerencias con IA del backend
-- **Quick Fixes**: Extract method, extract variable automático
-- **Priority Grouping**: Sugerencias agrupadas por prioridad
-- **One-click Apply**: Aplicar refactoring con un click
+### ✅ **3. Intelligent Suggestions**
+- **AI-powered Suggestions**: AI-driven suggestions from backend
+- **Quick Fixes**: Automatic extract method, extract variable
+- **Priority Grouping**: Suggestions grouped by priority
+- **One-click Apply**: Apply refactoring with one click
 
-### ✅ **4. Visualización de Deuda Técnica**
-- **Hierarchical View**: Vista jerárquica de la deuda técnica
-- **Cost Calculation**: Cálculo de horas y costo
-- **Category Breakdown**: Desglose por categorías
-- **Clickable Navigation**: Navegación directa a problemas
+### ✅ **4. Technical Debt Visualization**
+- **Hierarchical View**: Hierarchical view of technical debt
+- **Cost Calculation**: Hours and cost calculation
+- **Category Breakdown**: Breakdown by categories
+- **Clickable Navigation**: Direct navigation to issues
 
 ---
 
@@ -62,50 +62,51 @@ VS Code Extension
 
 ---
 
-## 🛠️ **Instalación y Uso**
+## 🛠️ **Installation and Usage**
 
-### **Paso 1: Preparar el Backend**
+### **Step 1: Prepare the Backend**
 ```bash
-# Asegúrate de que el backend esté ejecutándose
+# Ensure the backend is running
 cd backend
 python main.py
-# Backend disponible en http://localhost:8000
+# Backend available at http://localhost:8000
 ```
 
-### **Paso 2: Configurar la Extensión**
+### **Step 2: Configure the Extension**
 ```bash
 cd vscode-extension
-./scripts/dev-setup.sh
+npm install
+npm run compile
 ```
 
-### **Paso 3: Desarrollar/Probar**
+### **Step 3: Develop/Test**
 ```bash
-# Opción A: Desarrollo
-code .  # Abrir en VS Code
-# Presionar F5 para lanzar Extension Development Host
+# Option A: Development
+code .  # Open in VS Code
+# Press F5 to launch Extension Development Host
 
-# Opción B: Empaquetar
-./scripts/build-extension.sh
+# Option B: Package
+npm run package
 code --install-extension *.vsix
 ```
 
 ---
 
-## 🎮 **Comandos Disponibles**
+## 🎮 **Available Commands**
 
-| Comando | Descripción | Acceso |
+| Command | Description | Access |
 |---------|-------------|---------|
-| `Analyze Workspace` | Analizar todo el workspace | Command Palette |
-| `Analyze Current File` | Analizar archivo actual | Command Palette / Context Menu |
-| `Get Refactoring Suggestions` | Obtener sugerencias para código seleccionado | Context Menu |
-| `Show Technical Debt Report` | Mostrar reporte de deuda técnica | Command Palette |
-| `Open Dashboard` | Abrir dashboard principal | Command Palette |
+| `Analyze Workspace` | Analyze entire workspace | Command Palette |
+| `Analyze Current File` | Analyze current file | Command Palette / Context Menu |
+| `Get Refactoring Suggestions` | Get suggestions for selected code | Context Menu |
+| `Show Technical Debt Report` | Show technical debt report | Command Palette |
+| `Open Dashboard` | Open main dashboard | Command Palette |
 
 ---
 
-## ⚙️ **Configuración**
+## ⚙️ **Configuration**
 
-### **Configuraciones Principales**
+### **Main Settings**
 ```json
 {
   "intelligentRefactoring.enabled": true,
@@ -120,104 +121,129 @@ code --install-extension *.vsix
 
 ---
 
-## 🎯 **Flujo de Trabajo Típico**
+## 🎯 **Typical Workflow**
 
-### **1. Análisis Inicial**
-1. Abrir proyecto en VS Code
-2. Ejecutar `Intelligent Refactoring: Analyze Workspace`
-3. Ver resultados en paneles laterales
+### **1. Initial Analysis**
+1. Open project in VS Code
+2. Run `Intelligent Refactoring: Analyze Workspace`
+3. View results in sidebar panels
 
-### **2. Revisión de Deuda Técnica**
-1. Abrir panel "Technical Debt"
-2. Explorar categorías y problemas
-3. Hacer click en items para navegar al código
+### **2. Technical Debt Review**
+1. Open "Technical Debt" panel
+2. Explore categories and issues
+3. Click on items to navigate to code
 
-### **3. Aplicar Refactoring**
-1. Seleccionar código problemático
-2. Click derecho → "Get Refactoring Suggestions"
-3. Revisar sugerencias en panel lateral
-4. Aplicar refactoring con un click
+### **3. Apply Refactoring**
+1. Select problematic code
+2. Right-click → "Get Refactoring Suggestions"
+3. Review suggestions in sidebar panel
+4. Apply refactoring with one click
 
-### **4. Monitoreo Continuo**
-1. Habilitar auto-análisis en configuración
-2. Recibir feedback en tiempo real
-3. Ver hover information mientras codificas
-
----
-
-## 📊 **Beneficios de la Extensión**
-
-### **🚀 Productividad**
-- **Acceso Inmediato**: Sin cambiar de contexto
-- **Análisis Automático**: Feedback continuo
-- **One-click Actions**: Refactoring instantáneo
-- **Navegación Inteligente**: Ir directo a problemas
-
-### **👥 Colaboración**
-- **Estándares Consistentes**: Mismas reglas para todo el equipo
-- **Visibilidad Compartida**: Métricas visibles para todos
-- **Integración CI/CD**: Base para automatización
-
-### **📈 Calidad de Código**
-- **Detección Temprana**: Problemas identificados al escribir
-- **Educación Continua**: Aprender mejores prácticas
-- **Métricas Objetivas**: Medición cuantificable de mejoras
+### **4. Continuous Monitoring**
+1. Enable auto-analysis in settings
+2. Receive real-time feedback
+3. View hover information while coding
 
 ---
 
-## 🔮 **Próximos Pasos**
+## 📊 **Extension Benefits**
 
-### **Fase 1: Publicación (Inmediata)**
-- [ ] Probar extensión en diferentes proyectos
-- [ ] Crear screenshots y demos
-- [ ] Publicar en VS Code Marketplace
-- [ ] Documentar casos de uso
+### **🚀 Productivity**
+- **Immediate Access**: No context switching
+- **Automatic Analysis**: Continuous feedback
+- **One-click Actions**: Instant refactoring
+- **Intelligent Navigation**: Go directly to issues
 
-### **Fase 2: Mejoras (2-4 semanas)**
-- [ ] Integración con Git (análisis de cambios)
-- [ ] Soporte para más lenguajes
-- [ ] Configuraciones personalizadas por proyecto
-- [ ] Integración con sistemas de CI/CD
+### **👥 Collaboration**
+- **Consistent Standards**: Same rules for the entire team
+- **Shared Visibility**: Metrics visible to everyone
+- **CI/CD Integration**: Foundation for automation
 
-### **Fase 3: Características Avanzadas (1-3 meses)**
-- [ ] Colaboración en tiempo real
-- [ ] Machine Learning personalizado
-- [ ] Integración con herramientas de code review
-- [ ] Analytics y reportes para equipos
+### **📈 Code Quality**
+- **Early Detection**: Issues identified while writing
+- **Continuous Education**: Learn best practices
+- **Objective Metrics**: Quantifiable improvement measurement
 
 ---
 
-## 🎉 **Estado Actual**
+## 🔮 **Next Steps**
 
-### ✅ **100% Funcional**
-- Todas las características principales implementadas
-- Integración completa con backend existente
-- Documentación completa y scripts de desarrollo
-- Listo para uso y distribución
+### **Phase 1: Publication (Immediate)**
+- [ ] Test extension on different projects
+- [ ] Create screenshots and demos
+- [ ] Publish to VS Code Marketplace
+- [ ] Document use cases
 
-### 📦 **Archivos Creados**
-- **15 archivos TypeScript** con lógica completa
-- **2 archivos de media** para dashboard
-- **4 archivos de configuración** para desarrollo
-- **5 archivos de documentación** completa
-- **2 scripts de automatización** para desarrollo y build
+### **Phase 2: Improvements (2-4 weeks)**
+- [ ] Git integration (change analysis)
+- [ ] Support for more languages
+- [ ] Per-project custom configurations
+- [ ] CI/CD system integration
 
-### 🚀 **Listo Para**
-- Desarrollo y testing inmediato
-- Empaquetado y distribución
-- Publicación en VS Code Marketplace
-- Uso en proyectos reales
+### **Phase 3: Advanced Features (1-3 months)**
+- [ ] Real-time collaboration
+- [ ] Personalized Machine Learning
+- [ ] Code review tool integration
+- [ ] Analytics and team reports
 
 ---
 
-## 💡 **Valor Agregado**
+## 🎉 **Current Status**
 
-La extensión de VS Code transforma el MVP web en una **herramienta integrada profesional** que:
+### ✅ **100% Functional**
+- All main features implemented
+- Complete integration with existing backend
+- Complete documentation and development scripts
+- Ready for use and distribution
 
-1. **Elimina fricciones** en el flujo de desarrollo
-2. **Aumenta la adopción** al estar en el editor
-3. **Mejora la experiencia** con feedback inmediato
-4. **Facilita la colaboración** con estándares compartidos
-5. **Escala mejor** para equipos grandes
+### 📦 **Created Files**
+- **TypeScript source files** with complete logic
+- **Media files** for dashboard
+- **Configuration files** for development
+- **Complete documentation** files
+- **Automation scripts** for development and build
 
-**¡La extensión está lista para revolucionar la manera en que los desarrolladores manejan la calidad del código!** 🚀✨
+### 🚀 **Ready For**
+- Immediate development and testing
+- Packaging and distribution
+- VS Code Marketplace publication
+- Real-world project usage
+
+---
+
+## 💡 **Added Value**
+
+The VS Code extension transforms the web MVP into a **professional integrated tool** that:
+
+1. **Eliminates friction** in the development workflow
+2. **Increases adoption** by being in the editor
+3. **Improves experience** with immediate feedback
+4. **Facilitates collaboration** with shared standards
+5. **Scales better** for large teams
+
+## 📝 **Extension Structure**
+
+```
+vscode-extension/
+├── src/
+│   ├── extension.ts                    # Main entry point
+│   ├── providers/
+│   │   ├── technicalDebtProvider.ts      # Technical debt panel
+│   │   ├── refactoringSuggestionsProvider.ts # Suggestions panel
+│   │   ├── codeActionProvider.ts         # Contextual actions
+│   │   ├── hoverProvider.ts              # Hover information
+│   │   └── dashboardWebviewProvider.ts   # Web dashboard
+│   └── services/
+│       └── refactoringService.ts         # Backend API client
+├── media/
+│   ├── dashboard.css                 # Dashboard styles
+│   └── dashboard.js                  # Dashboard JavaScript
+├── scripts/
+│   ├── dev-setup.sh                  # Development setup
+│   └── build-extension.sh            # Build script
+├── package.json                      # Extension manifest
+├── tsconfig.json                     # TypeScript config
+└── README.md                         # Extension documentation
+```
+
+**The extension is ready to revolutionize how developers manage code quality!** 🚀✨
