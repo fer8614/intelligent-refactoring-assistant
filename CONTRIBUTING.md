@@ -59,7 +59,7 @@ Enhancement suggestions are tracked as GitHub issues. When creating an enhanceme
 
 ```bash
 # Clone your fork
-git clone https://github.com/YOUR_USERNAME/intelligent-refactoring-assistant.git
+git clone https://github.com/fer8614/intelligent-refactoring-assistant.git
 cd intelligent-refactoring-assistant
 
 # Create virtual environment

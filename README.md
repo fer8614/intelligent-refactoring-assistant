@@ -149,7 +149,7 @@ graph TB
 
 **1. Clone the repository**
 ```bash
-git clone https://github.com/YOUR_USERNAME/intelligent-refactoring-assistant.git
+git clone https://github.com/fer8614/intelligent-refactoring-assistant.git
 cd intelligent-refactoring-assistant
 ```
 
@@ -297,8 +297,8 @@ Free to use for personal and commercial projects.
 
 ## 💬 Support & Community
 
-- **Issues**: Found a bug? [Open an issue](https://github.com/YOUR_USERNAME/intelligent-refactoring-assistant/issues)
-- **Discussions**: Have questions? [Start a discussion](https://github.com/YOUR_USERNAME/intelligent-refactoring-assistant/discussions)
+- **Issues**: Found a bug? [Open an issue](https://github.com/fer8614/intelligent-refactoring-assistant/issues)
+- **Discussions**: Have questions? [Start a discussion](https://github.com/fer8614/intelligent-refactoring-assistant/discussions)
 - **Documentation**: Check out our [detailed guides](docs/)
 
 ## ⭐ Show Your Support
@@ -311,6 +311,6 @@ If you find this project helpful, please consider giving it a ⭐ on GitHub!
 
 **Built with ❤️ by developers, for developers**
 
-[Report Bug](https://github.com/YOUR_USERNAME/intelligent-refactoring-assistant/issues) • [Request Feature](https://github.com/YOUR_USERNAME/intelligent-refactoring-assistant/issues) • [Documentation](docs/)
+[Report Bug](https://github.com/fer8614/intelligent-refactoring-assistant/issues) • [Request Feature](https://github.com/fer8614/intelligent-refactoring-assistant/issues) • [Documentation](docs/)
 
 </div>
